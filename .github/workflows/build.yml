@@ -26,6 +26,12 @@ jobs:
       - name: Build Next.js
         run: npm run build
 
+      - name: Verify login pages
+        run: |
+          find out -type f | sort
+          test -f out/login.html
+          test -f out/student-login.html
+
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
