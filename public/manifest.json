@@ -1,0 +1,21 @@
+{
+  "name": "Malosha Results System",
+  "short_name": "MRS",
+  "description": "A multi-school academic results management system for Tanzania.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8a5cf6",
+  "icons": [
+    {
+      "src": "https://i.imgur.com/2zHHfrt.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "https://i.imgur.com/2zHHfrt.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

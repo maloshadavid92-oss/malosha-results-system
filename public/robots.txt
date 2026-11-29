@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://malosha-results-system-mrs.web.app/sitemap.xml

@@ -1,0 +1,377 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 47% 98%; 
+    --foreground: 222 84% 15%; 
+    --card: 0 0% 100%;
+    --card-foreground: 222 84% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 84% 15%;
+    --primary: 250 80% 65%; 
+    --primary-foreground: 210 40% 98%;
+    --secondary: 220 15% 90%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 220 15% 90%;
+    --muted-foreground: 220 9% 47%;
+    --accent: 220 15% 90%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 13% 85%;
+    --input: 220 13% 92%;
+    --ring: 250 80% 65%;
+    --chart-1: 250 80% 65%;
+    --chart-2: 190 80% 55%;
+    --chart-3: 170 70% 50%;
+    --chart-4: 200 85% 65%;
+    --chart-5: 230 75% 70%;
+    --sidebar-background: 45 70% 92%;
+    --sidebar-foreground: 45 15% 25%;
+    --sidebar-primary: 220 90% 60%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 45 50% 85%;
+    --sidebar-accent-foreground: 45 15% 25%;
+    --sidebar-border: 45 20% 80%;
+    --sidebar-ring: 220 90% 60%;
+  }
+
+  .dark {
+    --background: 222 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 250 75% 70%;
+    --primary-foreground: 222 47% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 250 70% 75%;
+    --chart-1: 250 75% 70%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --sidebar-background: 45 25% 12%;
+    --sidebar-foreground: 45 15% 88%;
+    --sidebar-primary: 210 90% 55%;
+    --sidebar-primary-foreground: 220 15% 15%;
+    --sidebar-accent: 45 20% 20%;
+    --sidebar-accent-foreground: 45 15% 88%;
+    --sidebar-border: 45 15% 25%;
+    --sidebar-ring: 210 90% 55%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  @keyframes blink-color {
+    0%, 100% { color: hsl(210, 90%, 60%); }
+    33% { color: hsl(145, 70%, 45%); }
+    66% { color: hsl(54, 90%, 60%); }
+  }
+  .animate-blink-color {
+    animation: blink-color 10s infinite;
+  }
+
+  @keyframes pulse-bright {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.7; }
+  }
+  .animate-pulse-bright {
+    animation: pulse-bright 1.5s ease-in-out infinite;
+  }
+  
+  @keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .animate-gradient {
+    animation: gradient 15s ease infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .animate-float {
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .no-print-break {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  @keyframes flag-shine {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+  
+  .animate-flag-text {
+    background: linear-gradient(
+      110deg,
+      #1eb53a 10%,
+      #fcd116 25%,
+      #ffffff 35%,
+      #fcd116 45%,
+      #000000 55%,
+      #00a3e0 75%,
+      #1eb53a 90%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: flag-shine 5s linear infinite;
+    display: inline-block;
+    font-weight: 950;
+    line-height: 1;
+    text-transform: uppercase;
+    /* Multilayered 3D Shadow Effect */
+    filter: drop-shadow(1px 1px 0px rgba(255,255,255,0.2)) 
+            drop-shadow(2px 2px 0px rgba(0,0,0,0.3)) 
+            drop-shadow(4px 4px 6px rgba(0,0,0,0.5));
+  }
+}
+
+@layer components {
+  .necta-results-container {
+    @apply bg-transparent text-[#4a148c] p-4 sm:p-8;
+  }
+  .necta-header {
+    @apply text-center font-bold uppercase;
+  }
+  .necta-table {
+    @apply w-full border-collapse mt-4 text-xs sm:text-sm font-serif;
+  }
+  .necta-table th, .necta-table td {
+    @apply border border-[#90caf9] p-1.5 text-center;
+  }
+
+  .necta-table thead th {
+    @apply bg-[#b3e5fc] font-semibold;
+  }
+  .necta-table tbody tr:nth-child(even) {
+    @apply bg-[#e0f7fa];
+  }
+  .necta-table tbody tr:nth-child(odd) {
+    @apply bg-white;
+  }
+  .necta-table th.text-left,
+  .necta-table td.text-left {
+    text-align: left;
+  }
+  
+  .necta-table .w-auto {
+      width: auto !important;
+  }
+
+  .student-name-cell { 
+    width: 1% !important; 
+    white-space: nowrap !important; 
+    text-align: left !important; 
+    padding-right: 8px !important;
+  }
+
+  .necta-input {
+    @apply bg-white/40 border-[#90caf9] text-[#4a148c] placeholder:text-[#4a148c]/50 focus:ring-[#4a148c] focus:border-transparent;
+  }
+  .necta-button {
+     @apply bg-[#4a148c] text-white hover:bg-[#380f6b] focus:ring-2 focus:ring-offset-2 focus:ring-[#4a148c];
+  }
+  
+  .report-textarea {
+    @apply w-full bg-blue-50/50 border-blue-200 rounded p-1 text-sm resize-none focus-visible:ring-1 focus-visible:ring-blue-500;
+  }
+}
+
+@media print {
+  @page {
+    margin: 5mm;
+    size: A4 portrait;
+  }
+
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow: visible !important;
+    display: block !important;
+    background: white !important;
+    color: black !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  div[data-sidebar-provider],
+  div[data-sidebar-wrapper],
+  .sidebar-inset,
+  main,
+  div[role="tabpanel"],
+  .necta-results-container,
+  .table-wrapper,
+  #results-viewer-content {
+    display: block !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    position: static !important;
+    min-height: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    gap: 0 !important;
+  }
+
+  .no-print, 
+  [data-sidebar="sidebar"], 
+  footer:not(.student-report-card-new footer), 
+  .sidebar-trigger, 
+  [data-sidebar-rail], 
+  .tabs-list {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-header {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    margin-bottom: 8px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 3px double black !important;
+    text-align: center !important;
+  }
+
+  .print-logo {
+    height: 90px !important;
+    width: 90px !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+    border: 2pt solid black !important;
+  }
+
+  .print-header-text {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+
+  .print-header-text p.nation-title { 
+    font-size: 16pt !important; 
+    font-weight: 900 !important; 
+    margin: 0 !important; 
+    text-transform: uppercase !important; 
+    color: black !important; 
+    letter-spacing: 0.15em !important;
+  }
+
+  .print-header-text p.office-title { 
+    font-size: 11pt !important; 
+    margin: 0 !important; 
+    color: black !important; 
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+  }
+
+  .print-header-text h2.school-title { 
+    font-size: 18pt !important; 
+    font-weight: 900 !important; 
+    margin: 4px 0 !important; 
+    text-transform: uppercase !important; 
+    color: black !important; 
+    border-top: 1.5pt solid black !important;
+    border-bottom: 1.5pt solid black !important;
+    display: inline-block !important;
+    padding: 2px 10px !important;
+  }
+  
+  .necta-table { 
+    width: 100% !important; 
+    min-width: 100% !important;
+    max-width: none !important;
+    border-collapse: collapse !important; 
+    border: 1.5pt solid black !important;
+    table-layout: auto !important;
+  }
+
+  .print-compact-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .necta-table thead { display: table-header-group !important; }
+  .necta-table tr { page-break-inside: avoid !important; page-break-after: auto !important; }
+  
+  .print-table-view .necta-table th, 
+  .print-table-view .necta-table td {
+    font-size: 8pt !important;
+    padding: 2px 3px !important;
+  }
+
+  .necta-table th, .necta-table td { 
+    border: 0.75pt solid black !important; 
+    padding: 3px 4px !important; 
+    font-size: 9.5pt !important; 
+    color: black !important; 
+    font-weight: 500 !important;
+    background: transparent !important;
+    height: auto !important;
+  }
+  .necta-table thead th { 
+    background: #f1f5f9 !important;
+    color: black !important; 
+    font-weight: 700 !important; 
+    -webkit-print-color-adjust: exact; 
+    print-color-adjust: exact;
+  }
+  
+  .student-report-card-new {
+    min-height: 277mm !important;
+    height: 277mm !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    page-break-after: always !important;
+    padding: 10mm !important; 
+    border: 2px solid black !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    margin: 0 !important;
+    position: relative !important;
+    background: white !important;
+  }
+  
+  .student-report-card-new:last-child {
+    page-break-after: avoid !important;
+  }
+}

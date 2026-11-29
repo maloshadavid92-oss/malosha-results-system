@@ -1,0 +1,102 @@
+{
+  "rules": {
+    "systemConfig": {
+      ".read": "true",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com'"
+    },
+    "systemQuotes": {
+      ".read": "true",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com'"
+    },
+    "counters": {
+      ".read": "auth != null",
+      ".write": "true"
+    },
+    "landingImages": {
+      ".read": "true",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com'"
+    },
+    "landingMessages": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com'",
+      ".write": "true"
+    },
+    "public-school-info": {
+      ".read": "true",
+      ".write": "auth != null || (data.exists() && !newData.exists())"
+    },
+    "users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "teachers": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "portalData": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "schools": {
+      ".read": "query.shallow == true || (auth != null && (root.child('users').child(auth.uid).child('schoolId').val() === $schoolId || root.child('teachers').child(auth.uid).child('schoolId').val() === $schoolId || root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com' || root.child('users').child(auth.uid).child('email').val() === 'mbezi@gmail.com'))",
+      "$schoolId": {
+        ".read": "true",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('schoolId').val() === $schoolId || root.child('teachers').child(auth.uid).child('schoolId').val() === $schoolId || root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com' || root.child('users').child(auth.uid).child('email').val() === 'mbezi@gmail.com')",
+        "details": {
+           ".read": "true",
+           ".write": "auth != null && (root.child('users').child(auth.uid).child('schoolId').val() === $schoolId || root.child('teachers').child(auth.uid).child('schoolId').val() === $schoolId || root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com' || root.child('users').child(auth.uid).child('email').val() === 'mbezi@gmail.com')"
+        },
+        "results": {
+           ".write": "auth != null && (root.child('users').child(auth.uid).child('schoolId').val() === $schoolId || root.child('teachers').child(auth.uid).child('schoolId').val() === $schoolId)"
+        },
+        "resultsCabinet": {
+          ".read": "auth != null && (root.child('users').child(auth.uid).child('schoolId').val() === $schoolId || root.child('teachers').child(auth.uid).child('schoolId').val() === $schoolId || root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com' || root.child('users').child(auth.uid).child('email').val() === 'mbezi@gmail.com')",
+          ".write": "auth != null && (root.child('users').child(auth.uid).child('schoolId').val() === $schoolId || root.child('teachers').child(auth.uid).child('schoolId').val() === $schoolId || root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com' || root.child('users').child(auth.uid).child('email').val() === 'mbezi@gmail.com')"
+        },
+        "parentMessages": {
+          ".read": "true",
+          ".write": "true"
+        },
+        "noticeViews": {
+          ".read": "true",
+          ".write": "true"
+        }
+      }
+    },
+    "directorMessages": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com'",
+      ".write": "auth != null",
+      "$schoolId": {
+        ".read": "true",
+        ".write": "true"
+      }
+    },
+    "directorAnnouncements": {
+      ".read": "true",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com'",
+      ".indexOn": ["timestamp"]
+    },
+    "usageStats": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com'",
+      ".write": "true"
+    },
+    "userActivity": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('email').val() === 'mifumomaster@gmail.com'",
+      ".write": "true"
+    },
+    "examIdIndex": {
+      ".read": "true",
+      ".write": "auth != null"
+    },
+    "serialNumberIndex": {
+      ".read": "true",
+      ".write": "auth != null"
+    }
+  }
+}

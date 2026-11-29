@@ -1,0 +1,553 @@
+{
+  "entities": {
+    "userProfile": {
+      "title": "User Profile",
+      "description": "Stores profile information for a registered user, linking them to a school.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the user."
+        },
+        "schoolName": {
+          "type": "string",
+          "description": "The name of the school the user belongs to."
+        },
+        "schoolId": {
+          "type": "string",
+          "description": "The unique identifier for the school."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The user's phone number."
+        },
+        "educationLevel": {
+          "type": "string",
+          "description": "The education level associated with the school.",
+          "enum": [
+            "Primary",
+            "O-LEVEL",
+            "A-LEVEL"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "description": "How the user heard about the platform."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address, used for login."
+        }
+      },
+      "required": [
+        "name",
+        "schoolName",
+        "schoolId",
+        "phone",
+        "educationLevel",
+        "email"
+      ]
+    },
+    "school": {
+      "title": "School",
+      "description": "Represents a single school in the system.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique registration ID for the school (e.g., S001)."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the school."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "student": {
+      "title": "Student",
+      "description": "Represents a single registered student in a school.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the student."
+        },
+        "class": {
+          "type": "string",
+          "description": "The class the student is enrolled in."
+        },
+        "stream": {
+          "type": "string",
+          "description": "The stream within the class. Optional."
+        },
+        "year": {
+          "type": "number",
+          "description": "The academic year of registration."
+        }
+      },
+      "required": [
+        "name",
+        "class",
+        "year"
+      ]
+    },
+    "studentResult": {
+      "title": "Student Result",
+      "description": "A single academic result for a student, including class and exam details.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string"
+        },
+        "studentName": {
+          "type": "string"
+        },
+        "gender": {
+          "type": "string",
+          "description": "The gender of the student.",
+          "enum": [
+            "Male",
+            "Female"
+          ]
+        },
+        "class": {
+          "type": "string",
+          "description": "The student's class, e.g., 'Form 1', 'Standard 7'."
+        },
+        "stream": {
+          "type": "string",
+          "description": "The student's class stream, e.g., 'A', 'Blue'. Optional."
+        },
+        "examType": {
+          "type": "string",
+          "description": "The type of exam, e.g., 'Mid-term', 'Final'."
+        },
+        "subject": {
+          "type": "string"
+        },
+        "grade": {
+          "type": "string"
+        },
+        "year": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "studentId",
+        "studentName",
+        "gender",
+        "class",
+        "examType",
+        "subject",
+        "grade",
+        "year",
+        "createdAt"
+      ]
+    },
+    "studentReportCardMeta": {
+      "title": "Student Report Card Metadata",
+      "description": "Stores additional, editable data for a student's report card for a specific exam.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string"
+        },
+        "year": {
+          "type": "number"
+        },
+        "examType": {
+          "type": "string"
+        },
+        "characterGrades": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "teacherComment": {
+          "type": "string"
+        },
+        "headteacherComment": {
+          "type": "string"
+        },
+        "requirements": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "studentId",
+        "year",
+        "examType"
+      ]
+    },
+    "schoolStats": {
+      "title": "School Stats",
+      "description": "Statistics for the school.",
+      "type": "object",
+      "properties": {
+        "totalStudents": {
+          "type": "number"
+        },
+        "averageScore": {
+          "type": "number"
+        },
+        "passingRate": {
+          "type": "number"
+        },
+        "subjects": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "totalStudents",
+        "averageScore",
+        "passingRate",
+        "subjects"
+      ]
+    },
+    "performanceData": {
+      "title": "Performance Data",
+      "description": "Monthly performance data for chart.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "2023": {
+          "type": "number"
+        },
+        "2022": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "2023",
+        "2022"
+      ]
+    },
+    "grade": {
+      "title": "Grade",
+      "description": "A single grade definition with score ranges and points.",
+      "type": "object",
+      "properties": {
+        "grade": {
+          "type": "string"
+        },
+        "minScore": {
+          "type": "number"
+        },
+        "maxScore": {
+          "type": "number"
+        },
+        "points": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "grade",
+        "minScore",
+        "maxScore",
+        "description"
+      ]
+    },
+    "classSetting": {
+      "title": "Class Specific Settings",
+      "description": "Defines specific settings for a single class, overriding the general school settings.",
+      "type": "object",
+      "properties": {
+        "subjects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "streams": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "examTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gradingScheme": {
+          "type": "array",
+          "items": {
+            "$ref": "#/backend/entities/grade"
+          }
+        },
+        "examGradingSchemes": {
+          "type": "object",
+          "description": "An object where keys are exam types and values are the specific grading schemes for that exam.",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/backend/entities/grade"
+            }
+          }
+        }
+      }
+    },
+    "schoolSettings": {
+      "title": "School Settings",
+      "description": "Configurable settings for a specific school, including classes, subjects, and grading schemes.",
+      "type": "object",
+      "properties": {
+        "educationLevel": {
+          "type": "string",
+          "enum": [
+            "Primary",
+            "O-LEVEL",
+            "A-LEVEL"
+          ]
+        },
+        "classes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "streams": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subjects": {
+          "type": "array",
+          "description": "The list of subjects offered. For A-Level, this can include objects with papers.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "papers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            ]
+          }
+        },
+        "combinations": {
+          "type": "array",
+          "description": "A list of subject combinations for A-Level (e.g., PCB, HKL).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "combinationSubjects": {
+          "type": "object",
+          "description": "Defines the subjects for each A-Level combination.",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "examTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "years": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "gradingScheme": {
+          "type": "array",
+          "items": {
+            "$ref": "#/backend/entities/grade"
+          }
+        },
+        "classSettings": {
+          "type": "object",
+          "description": "An object where keys are class names and values are the specific settings for that class.",
+          "additionalProperties": {
+            "$ref": "#/backend/entities/classSetting"
+          }
+        },
+        "activeYears": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "A list of academic years that are currently active for data entry and viewing."
+        },
+        "hideEditResultsButton": {
+          "type": "boolean",
+          "description": "If true, hides the 'Edit' button in the result entry interface."
+        },
+        "schoolClosingDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The official closing date for the school term."
+        },
+        "schoolOpeningDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The official opening date for the school term."
+        },
+        "headteacherSignature": {
+          "type": "string",
+          "description": "Text to be used as the headteacher's signature on reports."
+        },
+        "classTeacherSignature": {
+          "type": "string",
+          "description": "Text to be used as the class teacher's signature on reports."
+        },
+        "schoolLogoUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL for the school's custom logo."
+        },
+        "academicOfficePassword": {
+          "type": "string",
+          "description": "The password to access the Academic Office dashboard."
+        },
+        "settingsPassword": {
+          "type": "string",
+          "description": "The password to access the main Settings page."
+        },
+        "examIdPrefix": {
+          "type": "string",
+          "description": "A custom prefix to use for generating student exam IDs. If not set, the school's registration ID is used."
+        },
+        "subjectAbbreviations": {
+          "type": "object",
+          "description": "Custom abbreviations for subject names used in report headers.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "isSystemLocked": {
+          "type": "boolean",
+          "description": "If true, the system is locked and displays a message to users."
+        },
+        "systemLockdownMessage": {
+          "type": "string",
+          "description": "The message to display when the system is locked."
+        },
+        "areResultsLocked": {
+          "type": "boolean",
+          "description": "If true, all results are globally hidden from students and parents."
+        },
+        "visibleExams": {
+          "type": "object",
+          "description": "An object where keys are class names and values are arrays of exam types visible to students/parents.",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "noticeBoard": {
+          "type": "object",
+          "description": "Content for the school's main notice board.",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "educationLevel",
+        "classes",
+        "streams",
+        "subjects",
+        "examTypes",
+        "gradingScheme"
+      ]
+    },
+    "directorMessage": {
+      "title": "Director Message",
+      "description": "A message sent between a school and the director.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "timestamp": {
+          "type": "number",
+          "description": "The server timestamp when the message was created."
+        },
+        "sender": {
+          "type": "string",
+          "enum": [
+            "school",
+            "director"
+          ],
+          "description": "Who sent the message."
+        },
+        "schoolId": {
+          "type": "string"
+        },
+        "schoolName": {
+          "type": "string"
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Whether the message has been read by the recipient."
+        }
+      },
+      "required": [
+        "text",
+        "timestamp",
+        "sender",
+        "schoolId",
+        "schoolName"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "email"
+    ]
+  }
+}
