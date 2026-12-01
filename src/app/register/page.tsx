@@ -76,6 +76,14 @@ export default function RegisterPage() {
     }
 
     try {
+      const normalizedEmail = email.toLowerCase().trim();
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        normalizedEmail,
+        password
+      );
+      const user = userCredential.user;
+
       // --- 2. SECURE COUNTER INCREMENT ---
       const counterRef = ref(database, 'counters/schoolCount');
       const transactionResult = await runTransaction(counterRef, (currentData) => {
@@ -110,13 +118,6 @@ export default function RegisterPage() {
       if (currentTry > transactionResult.snapshot.val()) {
           await set(ref(database, 'counters/schoolCount'), currentTry);
       }
-
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        email.toLowerCase().trim(),
-        password
-      );
-      const user = userCredential.user;
 
       const schoolDataRef = ref(database, `schools/${newSchoolId}`);
       const publicSchoolDataRef = ref(database, `public-school-info/${newSchoolId}`);
@@ -208,12 +209,32 @@ export default function RegisterPage() {
       }
       
     } catch (error: any) {
-      console.error("Signup error:", error);
-      toast({
-        variant: 'destructive',
-        title: 'Sign Up Failed',
-        description: error.message || "An unexpected error occurred. Please try again.",
-      });
+      if (error?.code === 'auth/email-already-in-use') {
+        toast({
+          variant: 'destructive',
+          title: 'Email Already Registered',
+          description: 'This email address is already in use. Please sign in or use a different email.',
+        });
+      } else if (error?.code === 'auth/weak-password') {
+        toast({
+          variant: 'destructive',
+          title: 'Weak Password',
+          description: 'Password must be at least 6 characters long.',
+        });
+      } else if (error?.code === 'auth/invalid-email') {
+        toast({
+          variant: 'destructive',
+          title: 'Invalid Email',
+          description: 'Please enter a valid email address.',
+        });
+      } else {
+        console.error("Signup error:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Sign Up Failed',
+          description: error?.message || "An unexpected error occurred. Please try again.",
+        });
+      }
     } finally {
       setLoading(false);
     }

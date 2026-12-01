@@ -38,3 +38,13 @@ jobs:
           name: mrs-build
           path: out/
           if-no-files-found: error
+
+      - name: Deploy to Firebase Hosting
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          if [ -n "$FIREBASE_TOKEN" ]; then
+            npx firebase-tools deploy --only hosting --non-interactive --token "$FIREBASE_TOKEN"
+          else
+            echo "FIREBASE_TOKEN secret is not configured; skipping Firebase deploy."
+          fi

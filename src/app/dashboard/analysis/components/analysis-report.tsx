@@ -211,6 +211,7 @@ export function AnalysisReport({ schoolId, profile, year, className, stream, exa
 
         const yearInt = Number(year);
         const isPrimary = settings.educationLevel === 'Primary';
+        const isALevel = settings.educationLevel?.trim().toUpperCase() === 'A-LEVEL';
         const gradingScheme = (settings.classSettings?.[className]?.examGradingSchemes?.[examType]?.length 
             ? settings.classSettings[className].examGradingSchemes![examType] 
             : (settings.classSettings?.[className]?.gradingScheme?.length 

@@ -68,7 +68,7 @@ export default function LoginPage() {
 
     try {
         await setPersistence(auth, persist ? browserLocalPersistence : browserSessionPersistence);
-        const userCredential = await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
+        const userCredential = await signInWithEmailAndPassword(auth, loginEmail.trim(), loginPassword);
         const user = userCredential.user;
 
         const adminRef = ref(database, `users/${user.uid}`);
@@ -167,14 +167,27 @@ export default function LoginPage() {
         });
 
     } catch (error: any) {
-        console.error("Login Error:", error);
-        if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+        const expectedAuthErrors = [
+            'auth/invalid-credential',
+            'auth/wrong-password',
+            'auth/user-not-found',
+            'auth/invalid-email',
+            'auth/too-many-requests',
+        ];
+        if (error?.code === 'auth/too-many-requests') {
+            toast({
+                variant: 'destructive',
+                title: 'Too Many Attempts',
+                description: 'Too many failed login attempts. Please wait a moment or reset your password.',
+            });
+        } else if (expectedAuthErrors.includes(error?.code)) {
             toast({
                 variant: 'destructive',
                 title: 'Sign In Failed',
                 description: 'The email or password you entered is incorrect.',
             });
         } else {
+            console.error("Login Error:", error);
             toast({
                 variant: 'destructive',
                 title: 'An Error Occurred',

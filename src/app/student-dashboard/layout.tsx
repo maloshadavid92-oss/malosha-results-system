@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
+import { Card, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LayoutDashboard, FileText, LogOut, ChevronDown, Info, AlertTriangle, CalendarRange, MessageSquare, ShieldAlert, BookOpen, Wifi, WifiOff, CalendarDays, MessagesSquare } from 'lucide-react';
 import { useDatabase, useObject, useList } from '@/firebase';

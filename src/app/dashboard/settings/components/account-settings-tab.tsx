@@ -127,7 +127,7 @@ export function AccountSettingsTab({ settings, t }: { settings: any, t: any }) {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Email Address</Label>
-                  <Input value={profile?.email} disabled className="necta-input h-11 bg-muted/20 opacity-50" />
+                  <Input value={profile?.email ?? ''} disabled className="necta-input h-11 bg-muted/20 opacity-50" />
                 </div>
               </div>
             </div>
@@ -145,11 +145,11 @@ export function AccountSettingsTab({ settings, t }: { settings: any, t: any }) {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Education Level</Label>
-                    <Input value={profile?.educationLevel} disabled className="necta-input h-11 bg-muted/20 opacity-50" />
+                    <Input value={profile?.educationLevel ?? ''} disabled className="necta-input h-11 bg-muted/20 opacity-50" />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">School ID</Label>
-                    <Input value={profile?.schoolId} disabled className="necta-input h-11 bg-muted/20 opacity-50 font-mono" />
+                    <Input value={profile?.schoolId ?? ''} disabled className="necta-input h-11 bg-muted/20 opacity-50 font-mono" />
                   </div>
                 </div>
               </div>
