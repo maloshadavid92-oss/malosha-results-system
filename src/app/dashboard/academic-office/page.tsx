@@ -573,6 +573,7 @@ function PromotionManager({ t, profile, database, settings, allStudents }: { t: 
     const [isPromoting, setIsPromoting] = useState(false);
 
     const isALevel = settings.educationLevel === 'A-LEVEL';
+    const isSw = settings.language !== 'en';
 
     const studentsToPromote = useMemo(() => {
         if (!allStudents || !sourceYear || !sourceClass) return [];
@@ -582,6 +583,21 @@ function PromotionManager({ t, profile, database, settings, allStudents }: { t: 
             (sourceStream === 'all' || s.stream === sourceStream || (sourceStream === 'none' && !s.stream))
         ).sort((a,b) => a.name.localeCompare(b.name));
     }, [allStudents, sourceYear, sourceClass, sourceStream]);
+
+    const availableYears = useMemo(() => {
+        const setY = new Set((settings.years || []).map(Number));
+        if (sourceYear && !isNaN(Number(sourceYear))) {
+            setY.add(Number(sourceYear) + 1);
+        }
+        return Array.from(setY).sort((a, b) => b - a).map(String);
+    }, [settings.years, sourceYear]);
+
+    // Auto-suggest next year when sourceYear is chosen
+    useEffect(() => {
+        if (sourceYear && !targetYear) {
+            setTargetYear(String(Number(sourceYear) + 1));
+        }
+    }, [sourceYear, targetYear]);
 
     const handleSelectAll = (checked: boolean) => {
         if (checked) {
@@ -604,15 +620,48 @@ function PromotionManager({ t, profile, database, settings, allStudents }: { t: 
             toast({ variant: 'destructive', title: t('error'), description: 'Please fill all promotion fields and select students.' });
             return;
         }
+        if (sourceYear === targetYear && sourceClass === targetClass) {
+            toast({
+                variant: 'destructive',
+                title: t('error'),
+                description: isSw
+                    ? 'Mwaka na darasa unalohamia haviwezi kuwa sawa na unalotoka. Chagua mwaka au darasa la mbele.'
+                    : 'Target year and class cannot be identical to source year and class.',
+            });
+            return;
+        }
 
         setIsPromoting(true);
         try {
             const updates: { [key: string]: any } = {};
+            const targetYearNum = Number(targetYear);
+            const sourceYearNum = Number(sourceYear);
+
+            // Ensure targetYear exists in settings.years & settings.activeYears so past and new years remain selectable
+            const existingYears = (settings.years || []).map(Number);
+            if (!existingYears.includes(targetYearNum)) {
+                updates[`schools/${profile.schoolId}/settings/years`] = Array.from(new Set([...existingYears, targetYearNum])).sort((a, b) => a - b);
+            }
+            const existingActive = (settings.activeYears || settings.years || []).map(Number);
+            if (!existingActive.includes(targetYearNum)) {
+                updates[`schools/${profile.schoolId}/settings/activeYears`] = Array.from(new Set([...existingActive, targetYearNum])).sort((a, b) => a - b);
+            }
+
             selectedStudents.forEach(id => {
                 const student = studentsToPromote.find(s => s.id === id);
                 if (student) {
                     const studentRefPath = `schools/${profile.schoolId}/students/${id}`;
-                    updates[`${studentRefPath}/year`] = Number(targetYear);
+                    // Save immutable Academic History snapshot for sourceYear BEFORE moving to targetYear
+                    updates[`${studentRefPath}/academicHistory/${sourceYear}`] = {
+                        year: sourceYearNum,
+                        class: student.class,
+                        stream: student.stream || '',
+                        examId: student.examId || '',
+                        promotedAt: Date.now(),
+                        promotedToYear: targetYearNum,
+                        promotedToClass: targetClass,
+                    };
+                    updates[`${studentRefPath}/year`] = targetYearNum;
                     updates[`${studentRefPath}/class`] = targetClass;
                     if (targetStream !== 'same') {
                         updates[`${studentRefPath}/stream`] = targetStream === 'none' ? '' : targetStream;
@@ -621,7 +670,13 @@ function PromotionManager({ t, profile, database, settings, allStudents }: { t: 
             });
 
             await update(ref(database), updates);
-            toast({ title: t('success'), description: t('promotionSuccess'), variant: 'success' });
+            toast({
+                title: t('success'),
+                description: isSw
+                    ? `Wanafunzi ${selectedStudents.length} wamehamishwa kwenda ${targetClass} (${targetYear}). Historia na matokeo ya ${sourceYear} yamehifadhiwa salama.`
+                    : `${selectedStudents.length} students promoted to ${targetClass} (${targetYear}) with ${sourceYear} history safely preserved.`,
+                variant: 'success',
+            });
             setSelectedStudents([]);
             setSourceYear('');
             setSourceClass('');
@@ -635,10 +690,6 @@ function PromotionManager({ t, profile, database, settings, allStudents }: { t: 
             setIsPromoting(false);
         }
     };
-
-    const availableYears = useMemo(() => {
-        return (settings.years || []).map(String).sort((a,b) => Number(b) - Number(a));
-    }, [settings.years]);
 
     const sourceStreams = useMemo(() => {
         if (!sourceClass || !settings) return [];
@@ -663,6 +714,50 @@ function PromotionManager({ t, profile, database, settings, allStudents }: { t: 
                 <CardDescription className="text-center">{t('promotionDesc')}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+                {/* Scholarly 4-Step Safe Promotion Guide */}
+                <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center gap-2 text-indigo-900 font-bold text-xs sm:text-sm uppercase tracking-wide">
+                        <ShieldCheck className="h-4 w-4 text-indigo-700 shrink-0" />
+                        {isSw
+                            ? 'Mbinu Bora na Hatua 4 za Kupandisha Madarasa Bila Kupoteza Data za Nyuma'
+                            : 'Scholarly 4-Step Safe Promotion Guide (Zero Data Loss)'}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs text-slate-700">
+                        <div className="bg-white border border-indigo-100 rounded-lg p-3 space-y-1">
+                            <p className="font-bold text-indigo-900">1. {isSw ? 'Hifadhi Benki (Bora Zaidi)' : 'Archive Snapshot'}</p>
+                            <p className="leading-relaxed">
+                                {isSw
+                                    ? 'Kabla ya kuhamisha, unaweza kuhifadhi nakala ya mitihani ya mwaka unaotoka kwenye Bank of Results kwa kumbukumbu za kudumu.'
+                                    : 'Before promoting, optionally archive finished exams in Bank of Results for permanent snapshots.'}
+                            </p>
+                        </div>
+                        <div className="bg-white border border-indigo-100 rounded-lg p-3 space-y-1">
+                            <p className="font-bold text-indigo-900">2. {isSw ? 'Chagua Unapotoka & Unapohamia' : 'Select Source & Target'}</p>
+                            <p className="leading-relaxed">
+                                {isSw
+                                    ? 'Chagua Mwaka na Darasa la sasa kushoto, kisha chagua Mwaka mpya na Darasa linalofuata kulia (mf. 2025 Form 1 → 2026 Form 2).'
+                                    : 'Choose Current Year/Class on the left and Target Year/Class on the right (e.g. 2025 Form 1 → 2026 Form 2).'}
+                            </p>
+                        </div>
+                        <div className="bg-white border border-indigo-100 rounded-lg p-3 space-y-1">
+                            <p className="font-bold text-indigo-900">3. {isSw ? 'Tiki Wanaopanda Pekee' : 'Tick Advancing Students'}</p>
+                            <p className="leading-relaxed">
+                                {isSw
+                                    ? 'Chagua wanafunzi wanaopanda darasa. Wanaokariri au waliomaliza shule waache bila kutiki.'
+                                    : 'Select advancing students only. Leave repeating or graduating students unchecked.'}
+                            </p>
+                        </div>
+                        <div className="bg-white border border-indigo-100 rounded-lg p-3 space-y-1">
+                            <p className="font-bold text-indigo-900">4. {isSw ? 'Historia Hubaki Salama' : 'History Stays Intact'}</p>
+                            <p className="leading-relaxed">
+                                {isSw
+                                    ? 'Mfumo huhifadhi Academic History ya mwaka uliotoka; ukichagua mwaka huo wa zamani kwenye School Results au Students List, majina na alama zote zitaendelea kuonekana!'
+                                    : 'The system records an immutable Academic History entry so past-year rosters and marks remain viewable in School Results and Students List.'}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* Source Filters */}
                     <div className="space-y-4 p-4 border-2 border-dashed rounded-xl bg-muted/20">

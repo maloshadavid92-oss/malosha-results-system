@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useDatabase, useList, useObject, useUserProfile } from '@/firebase';
 import { ref, runTransaction, update, push, child, set, remove } from 'firebase/database';
+import { isStudentInYearContext } from '@/lib/student-history';
 import {
   Select,
   SelectContent,
@@ -511,11 +512,12 @@ export function ResultsViewer() {
     const gradingScheme = (classSpecificSettings?.examGradingSchemes?.[examType]?.length ? classSpecificSettings.examGradingSchemes[examType] : (classSpecificSettings?.gradingScheme?.length ? classSpecificSettings.gradingScheme : settings.gradingScheme)) || [];
     const divisionScheme = (classSpecificSettings?.examDivisionSchemes?.[examType]?.length ? classSpecificSettings.examDivisionSchemes[examType] : (classSpecificSettings?.divisionScheme?.length ? classSpecificSettings.divisionScheme : settings.divisionScheme)) || getDefaultDivisionScheme(level as 'Primary' | 'O-LEVEL' | 'A-LEVEL');
 
-    const studentsInContextList = allStudents.filter(s => 
-      String(s.year) === year && 
-      s.class === className && 
-      (stream === 'all' || s.stream === stream || (stream === 'none' && !s.stream))
-    );
+    const studentsInContextList = allStudents
+      .filter(s => isStudentInYearContext(s, year, className, stream, isALevel, allResults).matches)
+      .map(s => {
+        const ctx = isStudentInYearContext(s, year, className, stream, isALevel, allResults);
+        return ctx.effectiveStream !== (s.stream || '') ? { ...s, stream: ctx.effectiveStream } : s;
+      });
 
     const contextStudentIds = new Set(studentsInContextList.map(s => s.id));
 

@@ -3,6 +3,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useDatabase, useList, useObject } from '@/firebase';
 import { ref } from 'firebase/database';
+import { isStudentInYearContext } from '@/lib/student-history';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -184,7 +185,7 @@ export function AnalysisReport({ schoolId, profile, year, className, stream, exa
         
         return years.sort().map(y => {
             const yearResults = allResults.filter(r => r.year === y && r.class === className && r.examType === examType);
-            const classStudents = allStudents.filter(s => s.class === className && String(s.year) === String(y));
+            const classStudents = allStudents.filter(s => isStudentInYearContext(s, y, className, 'all', false, allResults).matches);
             const studentIds = new Set(classStudents.map(s => s.id));
             const relevant = yearResults.filter(r => studentIds.has(r.studentId));
 
@@ -222,10 +223,8 @@ export function AnalysisReport({ schoolId, profile, year, className, stream, exa
                 ? settings.classSettings[className].divisionScheme 
                 : settings.divisionScheme)) || getDefaultDivisionScheme(settings.educationLevel as any);
 
-        const studentsInClass = allStudents.filter(s => 
-            String(s.year) === String(year) && 
-            s.class === className && 
-            (stream === 'all' || s.stream === stream || (stream === 'none' && !s.stream))
+        const studentsInClass = allStudents.filter(s =>
+            isStudentInYearContext(s, year, className, stream, isALevel, allResults).matches
         );
 
         if (studentsInClass.length === 0) return null;

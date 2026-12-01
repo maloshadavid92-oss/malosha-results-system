@@ -3,6 +3,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useDatabase, useList, useObject } from '@/firebase';
 import { ref } from 'firebase/database';
+import { getStudentHistoricalEnrollment } from '@/lib/student-history';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -180,7 +181,7 @@ export function SchoolWideAnalysisReport({ schoolId, profile, year, examType, hi
         
         return years.sort().map(y => {
             const yearResults = allResults.filter(r => r.year === y && r.examType === examType);
-            const yearStudents = allStudents.filter(s => String(s.year) === String(y));
+            const yearStudents = allStudents.filter(s => Boolean(getStudentHistoricalEnrollment(s, y, allResults)));
             const studentIds = new Set(yearStudents.map(s => s.id));
             const relevant = yearResults.filter(r => studentIds.has(r.studentId));
 
@@ -206,7 +207,12 @@ export function SchoolWideAnalysisReport({ schoolId, profile, year, examType, hi
         
         const yearInt = Number(year);
         const isPrimary = settings.educationLevel === 'Primary';
-        const studentsForYear = allStudents.filter(s => String(s.year) === String(year));
+        const studentsForYear = allStudents
+            .map(s => {
+                const hist = getStudentHistoricalEnrollment(s, year, allResults);
+                return hist ? { ...s, class: hist.class, stream: hist.stream } : null;
+            })
+            .filter((s): s is Student => s !== null);
         const contextIds = new Set(studentsForYear.map(s => s.id));
         const relevantResults = allResults.filter(r => r.year === yearInt && String(r.examType).trim() === String(examType).trim() && contextIds.has(r.studentId));
 

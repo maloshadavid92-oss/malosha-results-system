@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useDatabase, useList, useObject, useUserProfile } from '@/firebase';
 import { ref, update, push, serverTimestamp } from 'firebase/database';
 import {
@@ -31,7 +31,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Loader2, Edit, Trash2, Printer, KeySquare, ClipboardCopy, User, List, FileText, AlertTriangle, UserX, Phone, UserMinus, FileDown, Check, Contact } from 'lucide-react';
+import { Loader2, Edit, Trash2, Printer, KeySquare, ClipboardCopy, User, List, FileText, AlertTriangle, UserX, Phone, UserMinus, FileDown, Check, Contact, ChevronDown } from 'lucide-react';
 import type { SchoolSettings, Student, AuditLog, StudentResult } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/hooks/use-toast';
@@ -229,6 +229,7 @@ export default function StudentsPage() {
   const [studentToEdit, setStudentToEdit] = useState<Student | null>(null);
   const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
   const [idCardStudent, setIdCardStudent] = useState<Student | null>(null);
+  const [expandedActionStudentId, setExpandedActionStudentId] = useState<string | null>(null);
   const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
   
   const [isGenerating, setIsGenerating] = useState(false);
@@ -594,7 +595,7 @@ export default function StudentsPage() {
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8" style={{ backgroundColor: 'hsl(var(--sidebar-background))' }}>
-      <div className="w-full max-max-7xl mx-auto">
+      <div className="w-full max-w-7xl mx-auto">
         <div className="no-print flex items-center">
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl font-headline text-sidebar-foreground">
             {t('studentDetails')}
@@ -766,38 +767,38 @@ export default function StudentsPage() {
                         {loading ? (
                             <div className="flex justify-center items-center h-40 no-print"> <Loader2 className="h-8 w-8 animate-spin" /> </div>
                         ) : (
-                            <div className="overflow-x-auto">
-                                <table className="necta-table">
+                            <div className="overflow-x-auto bg-white rounded-lg border border-slate-200">
+                                <table className="necta-table mt-0 w-full">
                                 <thead>
                                     <TableRow>
-                                    <TableHead className="w-[50px]">#</TableHead>
-                                    <TableHead className="text-left">{t('studentNameHeader')}</TableHead>
-                                    <TableHead className="text-center">{t('genderHeader')}</TableHead>
-                                    <TableHead className="text-left">{t('parentPhoneNumber')}</TableHead>
+                                    <TableHead className="w-10 whitespace-nowrap py-2 px-2 text-center">#</TableHead>
+                                    <TableHead className="text-left whitespace-nowrap py-2 px-2.5">{t('studentNameHeader')}</TableHead>
+                                    <TableHead className="text-center whitespace-nowrap py-2 px-2 w-14">{t('genderHeader')}</TableHead>
+                                    <TableHead className="text-left whitespace-nowrap py-2 px-2.5">{t('parentPhoneNumber')}</TableHead>
                                     </TableRow>
                                 </thead>
                                 <tbody>
                                     {filteredStudents.length > 0 ? (
                                     filteredStudents.map((student, index) => (
                                         <TableRow key={student.id}>
-                                        <TableCell>{index + 1}</TableCell>
-                                        <TableCell className="font-medium text-left">
-                                            <div className="flex items-center gap-3">
-                                                <Avatar className="h-9 w-9 print:hidden">
+                                        <TableCell className="py-1.5 px-2 text-[11px] font-mono tabular-nums whitespace-nowrap">{index + 1}</TableCell>
+                                        <TableCell className="font-medium text-left py-1.5 px-2.5 whitespace-nowrap">
+                                            <div className="flex items-center gap-2 whitespace-nowrap">
+                                                <Avatar className="h-7 w-7 shrink-0 print:hidden">
                                                     {student.passportPhotoUrl && <AvatarImage src={student.passportPhotoUrl} alt={student.name} />}
-                                                    <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                                                    <AvatarFallback className="text-[10px]">{student.name.charAt(0)}</AvatarFallback>
                                                 </Avatar>
-                                                <div className="font-bold uppercase">{student.name}</div>
+                                                <span className="font-bold uppercase text-xs whitespace-nowrap">{student.name}</span>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="text-center p-0">
+                                        <TableCell className="text-center p-0 whitespace-nowrap">
                                             <div className="no-print">
-                                                <Button variant="ghost" className="w-full h-full p-2.5" onClick={() => handleGenderToggle(student)}>
+                                                <Button variant="ghost" className="w-full h-8 px-2" onClick={() => handleGenderToggle(student)}>
                                                     {!student.gender ? (
-                                                        <User className="h-5 w-5 text-muted-foreground mx-auto" />
+                                                        <User className="h-4 w-4 text-muted-foreground mx-auto" />
                                                     ) : (
                                                         <span className={cn(
-                                                            "font-semibold text-base",
+                                                            "font-semibold text-xs",
                                                             student.gender === 'Male' ? "text-blue-600" : "text-pink-600"
                                                         )}>
                                                             {student.gender === 'Male' ? t('maleShort') : t('femaleShort')}
@@ -805,11 +806,11 @@ export default function StudentsPage() {
                                                     )}
                                                 </Button>
                                             </div>
-                                            <div className="hidden print:block font-bold">
+                                            <div className="hidden print:block font-bold text-xs">
                                                 {student.gender === 'Male' ? t('maleShort') : student.gender === 'Female' ? t('femaleShort') : '-'}
                                             </div>
                                         </TableCell>
-                                        <TableCell className="text-left font-mono text-xs">
+                                        <TableCell className="text-left font-mono text-[11px] tabular-nums whitespace-nowrap py-1.5 px-2.5 text-slate-700">
                                             {student.phone || t('notApplicable')}
                                         </TableCell>
                                         </TableRow>
@@ -868,42 +869,62 @@ export default function StudentsPage() {
                         {loading ? (
                             <div className="flex justify-center items-center h-40 no-print"> <Loader2 className="h-8 w-8 animate-spin" /> </div>
                         ) : (
-                            <div className="overflow-x-auto">
-                                <table className="necta-table">
+                            <div className="overflow-x-auto bg-white rounded-lg border border-slate-200">
+                                <table className="necta-table mt-0 w-full">
                                     <thead>
                                         <TableRow>
-                                            <TableHead>#</TableHead>
-                                            <TableHead>{t('studentNameHeader')}</TableHead>
-                                            <TableHead>{t('examNumberHeader')}</TableHead>
-                                            <TableHead>{t('serialNumberHeader')}</TableHead>
-                                            <TableHead className="text-center no-print">{t('actionsHeader')}</TableHead>
+                                            <TableHead className="whitespace-nowrap py-2 px-2 text-center w-16">#</TableHead>
+                                            <TableHead className="text-left whitespace-nowrap py-2 px-2.5">{t('studentNameHeader')}</TableHead>
+                                            <TableHead className="whitespace-nowrap py-2 px-2 text-center">{t('examNumberHeader')}</TableHead>
+                                            <TableHead className="whitespace-nowrap py-2 px-2 text-center">{t('serialNumberHeader')}</TableHead>
                                         </TableRow>
                                     </thead>
                                     <tbody>
                                         {filteredStudents.length > 0 ? (
-                                        filteredStudents.map((student, index) => (
-                                            <TableRow key={student.id}>
-                                                <TableCell>{index + 1}</TableCell>
-                                                <TableCell className="font-medium text-left">
-                                                    <div className="flex items-center gap-3">
-                                                        <Avatar className="h-9 w-9 print:hidden">
+                                        filteredStudents.map((student, index) => {
+                                            const isExpanded = expandedActionStudentId === student.id;
+                                            return (
+                                            <React.Fragment key={student.id}>
+                                            <TableRow>
+                                                <TableCell className="py-1.5 px-1.5 whitespace-nowrap">
+                                                    <div className="flex items-center justify-center gap-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setExpandedActionStudentId(isExpanded ? null : student.id)}
+                                                            aria-expanded={isExpanded}
+                                                            title={lang === 'sw' ? 'Vitendo: Kitambulisho, Hariri, Futa' : 'Actions: ID Card, Edit, Delete'}
+                                                            className={cn(
+                                                                "no-print inline-flex items-center justify-center h-7 w-7 rounded border transition-colors",
+                                                                isExpanded
+                                                                    ? "bg-[#0B1736] text-white border-[#0B1736]"
+                                                                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                                                            )}
+                                                        >
+                                                            <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-150", isExpanded && "rotate-180")} />
+                                                        </button>
+                                                        <span className="text-[11px] font-mono tabular-nums">{index + 1}</span>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="font-medium text-left py-1.5 px-2.5 whitespace-nowrap">
+                                                    <div className="flex items-center gap-2 whitespace-nowrap">
+                                                        <Avatar className="h-7 w-7 shrink-0 print:hidden">
                                                             {student.passportPhotoUrl && <AvatarImage src={student.passportPhotoUrl} alt={student.name} />}
-                                                            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                                                            <AvatarFallback className="text-[10px]">{student.name.charAt(0)}</AvatarFallback>
                                                         </Avatar>
-                                                        <div>
-                                                            <div className="font-bold uppercase">{student.name}</div>
-                                                            <div className="text-xs text-muted-foreground print:hidden">{student.phone || t('notApplicable')}</div>
+                                                        <div className="flex flex-col leading-tight whitespace-nowrap">
+                                                            <span className="font-bold uppercase text-xs whitespace-nowrap">{student.name}</span>
+                                                            <span className="text-[11px] font-mono tabular-nums text-muted-foreground print:hidden whitespace-nowrap">{student.phone || t('notApplicable')}</span>
                                                         </div>
                                                     </div>
                                                 </TableCell>
-                                                <TableCell className="font-mono">
-                                                    <div className="flex items-center justify-center gap-2">
-                                                        <span>{student.examId || t('notApplicable')}</span>
+                                                <TableCell className="font-mono text-xs py-1.5 px-2 whitespace-nowrap">
+                                                    <div className="flex items-center justify-center gap-1 whitespace-nowrap">
+                                                        <span className="tabular-nums">{student.examId || t('notApplicable')}</span>
                                                         {student.examId && (
                                                             <Button 
                                                                 variant="ghost" 
                                                                 size="icon" 
-                                                                className="h-6 w-6 no-print text-primary" 
+                                                                className="h-6 w-6 no-print text-primary shrink-0" 
                                                                 onClick={() => handleCopyToClipboard(student.examId!)}
                                                             >
                                                                 <ClipboardCopy className="h-3 w-3" />
@@ -911,14 +932,14 @@ export default function StudentsPage() {
                                                         )}
                                                     </div>
                                                 </TableCell>
-                                                <TableCell className="font-mono">
-                                                    <div className="flex items-center justify-center gap-2">
-                                                        <span className="font-black text-primary">{student.serialNumber || t('notApplicable')}</span>
+                                                <TableCell className="font-mono text-xs py-1.5 px-2 whitespace-nowrap">
+                                                    <div className="flex items-center justify-center gap-1 whitespace-nowrap">
+                                                        <span className="font-bold text-primary tabular-nums">{student.serialNumber || t('notApplicable')}</span>
                                                         {student.serialNumber && (
                                                             <Button 
                                                                 variant="ghost" 
                                                                 size="icon" 
-                                                                className="h-6 w-6 no-print text-primary" 
+                                                                className="h-6 w-6 no-print text-primary shrink-0" 
                                                                 onClick={() => handleCopyToClipboard(student.serialNumber!)}
                                                             >
                                                                 <ClipboardCopy className="h-3 w-3" />
@@ -926,36 +947,51 @@ export default function StudentsPage() {
                                                         )}
                                                     </div>
                                                 </TableCell>
-                                                <TableCell className="text-center space-x-1 no-print">
-                                                    <Button variant="ghost" size="icon" title="Kitambulisho cha Mwanafunzi" onClick={() => setIdCardStudent(student)}>
-                                                        <Contact className="h-4 w-4 text-indigo-600" />
-                                                    </Button>
-                                                    <Button variant="ghost" size="icon" onClick={() => handleEditClick(student)}>
-                                                        <Edit className="h-4 w-4 text-blue-600" />
-                                                    </Button>
-                                                    <AlertDialog onOpenChange={(open) => !open && setStudentToDelete(null)}>
-                                                        <AlertDialogTrigger asChild>
-                                                            <Button variant="ghost" size="icon" onClick={() => setStudentToDelete(student)}>
-                                                                <Trash2 className="h-4 w-4 text-destructive" />
-                                                            </Button>
-                                                        </AlertDialogTrigger>
-                                                        <AlertDialogContent>
-                                                            <AlertDialogHeader>
-                                                            <AlertDialogTitle>{t('confirmDeleteTitle')}</AlertDialogTitle>
-                                                            <AlertDialogDescription dangerouslySetInnerHTML={{ __html: t('confirmDeleteDesc').replace('{studentName}', studentToDelete?.name || '') }} />
-                                                            </AlertDialogHeader>
-                                                            <AlertDialogFooter>
-                                                            <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
-                                                            <AlertDialogAction onClick={handleDeleteStudent} className="bg-destructive hover:bg-destructive/90">{t('delete')}</AlertDialogAction>
-                                                            </AlertDialogFooter>
-                                                        </AlertDialogContent>
-                                                    </AlertDialog>
-                                                </TableCell>
                                             </TableRow>
-                                        ))
+                                            {isExpanded && (
+                                                <TableRow key={`${student.id}-actions`} className="no-print bg-slate-50 border-b border-slate-300">
+                                                    <TableCell colSpan={4} className="p-2 text-left bg-slate-50">
+                                                        <div className="sticky left-2 w-fit max-w-[calc(100vw-3rem)] flex flex-wrap items-center gap-2">
+                                                            <Button
+                                                                type="button"
+                                                                size="sm"
+                                                                variant="outline"
+                                                                onClick={() => setIdCardStudent(student)}
+                                                                className="h-9 px-3 text-xs font-bold border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50"
+                                                            >
+                                                                <Contact className="h-3.5 w-3.5 mr-1.5" />
+                                                                {lang === 'sw' ? 'Kitambulisho' : 'ID Card'}
+                                                            </Button>
+                                                            <Button
+                                                                type="button"
+                                                                size="sm"
+                                                                variant="outline"
+                                                                onClick={() => handleEditClick(student)}
+                                                                className="h-9 px-3 text-xs font-bold border-blue-200 bg-white text-blue-700 hover:bg-blue-50"
+                                                            >
+                                                                <Edit className="h-3.5 w-3.5 mr-1.5" />
+                                                                {lang === 'sw' ? 'Hariri' : 'Edit'}
+                                                            </Button>
+                                                            <Button
+                                                                type="button"
+                                                                size="sm"
+                                                                variant="outline"
+                                                                onClick={() => setStudentToDelete(student)}
+                                                                className="h-9 px-3 text-xs font-bold border-rose-200 bg-white text-rose-700 hover:bg-rose-50"
+                                                            >
+                                                                <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                                                                {t('delete')}
+                                                            </Button>
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                            )}
+                                            </React.Fragment>
+                                            );
+                                        })
                                         ) : (
                                         <TableRow>
-                                            <TableCell colSpan={5} className="h-24 text-center"> {t('noStudentFound').replace('{searchTerm}', searchTerm)} </TableCell>
+                                            <TableCell colSpan={4} className="h-24 text-center"> {t('noStudentFound').replace('{searchTerm}', searchTerm)} </TableCell>
                                         </TableRow>
                                         )}
                                     </tbody>
@@ -966,6 +1002,18 @@ export default function StudentsPage() {
               </TabsContent>
           </Tabs>
         </div>
+        <AlertDialog open={!!studentToDelete} onOpenChange={(open) => !open && setStudentToDelete(null)}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                <AlertDialogTitle>{t('confirmDeleteTitle')}</AlertDialogTitle>
+                <AlertDialogDescription dangerouslySetInnerHTML={{ __html: t('confirmDeleteDesc').replace('{studentName}', studentToDelete?.name || '') }} />
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteStudent} className="bg-destructive hover:bg-destructive/90">{t('delete')}</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
         <EditStudentDialog 
           student={studentToEdit}
           schoolId={profile?.schoolId}
@@ -976,7 +1024,7 @@ export default function StudentsPage() {
           lang={lang as 'sw' | 'en'}
         />
         <Dialog open={!!idCardStudent} onOpenChange={(open) => !open && setIdCardStudent(null)}>
-          <DialogContent className="max-w-4xl w-[95vw] max-h-[92vh] overflow-y-auto rounded-2xl">
+          <DialogContent className="max-w-4xl w-[96vw] max-h-[92vh] overflow-y-auto rounded-2xl p-3 sm:p-6">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 font-black uppercase text-base">
                 <Contact className="h-5 w-5 text-indigo-600" />

@@ -33,10 +33,14 @@ import {
   Move,
   Circle,
   Square,
+  Palette,
+  Maximize2,
+  Crop,
 } from 'lucide-react';
 import {
   SchoolNoticePoster,
   POSTER_TEMPLATES,
+  BREAKING_THEMES,
   type NoticeBoardData,
 } from '@/components/school-notice-poster';
 import { cn } from '@/lib/utils';
@@ -154,6 +158,44 @@ export function SchoolPosterStudio({
   const [noticeBgUrl, setNoticeBgUrl] = useState(existing?.noticeBgUrl || '');
   const [bgOpacity, setBgOpacity] = useState(existing?.bgOpacity ?? 12);
 
+  // Breaking News customization (layout, color themes, auto-fit vs crop, center circle size)
+  const [breakingLayout, setBreakingLayout] = useState<
+    NonNullable<NoticeBoardData['breakingLayout']>
+  >(existing?.breakingLayout || 'split_circle');
+  const [breakingTheme, setBreakingTheme] = useState<
+    NonNullable<NoticeBoardData['breakingTheme']>
+  >(existing?.breakingTheme || 'crimson_broadcast');
+  const [breakingBoxColor, setBreakingBoxColor] = useState(
+    existing?.breakingBoxColor || BREAKING_THEMES.crimson_broadcast.boxColor
+  );
+  const [breakingRibbonColor, setBreakingRibbonColor] = useState(
+    existing?.breakingRibbonColor || BREAKING_THEMES.crimson_broadcast.ribbonColor
+  );
+  const [breakingBgColor, setBreakingBgColor] = useState(
+    existing?.breakingBgColor || BREAKING_THEMES.crimson_broadcast.bgColor
+  );
+  const [breakingPhotoFit, setBreakingPhotoFit] = useState<'auto' | 'cover'>(
+    existing?.breakingPhotoFit || 'auto'
+  );
+  const [breakingCircleScale, setBreakingCircleScale] = useState(
+    existing?.breakingCircleScale ?? 100
+  );
+  const [showCirclePhoto, setShowCirclePhoto] = useState(
+    existing?.showCirclePhoto ?? true
+  );
+  const [showCommentCard, setShowCommentCard] = useState(
+    Boolean(existing?.showCommentCard)
+  );
+  const [commentCardText, setCommentCardText] = useState(
+    existing?.commentCardText || 'X'
+  );
+  const [commentCardX, setCommentCardX] = useState(
+    existing?.commentCardX ?? 72
+  );
+  const [commentCardY, setCommentCardY] = useState(
+    existing?.commentCardY ?? 38
+  );
+
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingPoster, setIsUploadingPoster] = useState(false);
   const [isUploadingBg, setIsUploadingBg] = useState(false);
@@ -188,6 +230,22 @@ export function SchoolPosterStudio({
     if (existing.featuredPhotoShape) setFeaturedPhotoShape(existing.featuredPhotoShape);
     if (existing.noticeBgUrl !== undefined) setNoticeBgUrl(existing.noticeBgUrl);
     if (existing.bgOpacity !== undefined) setBgOpacity(existing.bgOpacity);
+    if (existing.breakingLayout) setBreakingLayout(existing.breakingLayout);
+    if (existing.breakingTheme) setBreakingTheme(existing.breakingTheme);
+    if (existing.breakingBoxColor) setBreakingBoxColor(existing.breakingBoxColor);
+    if (existing.breakingRibbonColor) setBreakingRibbonColor(existing.breakingRibbonColor);
+    if (existing.breakingBgColor) setBreakingBgColor(existing.breakingBgColor);
+    if (existing.breakingPhotoFit) setBreakingPhotoFit(existing.breakingPhotoFit);
+    if (existing.breakingCircleScale !== undefined)
+      setBreakingCircleScale(existing.breakingCircleScale);
+    if (existing.showCirclePhoto !== undefined)
+      setShowCirclePhoto(existing.showCirclePhoto);
+    if (existing.showCommentCard !== undefined)
+      setShowCommentCard(existing.showCommentCard);
+    if (existing.commentCardText !== undefined)
+      setCommentCardText(existing.commentCardText);
+    if (existing.commentCardX !== undefined) setCommentCardX(existing.commentCardX);
+    if (existing.commentCardY !== undefined) setCommentCardY(existing.commentCardY);
   }, [existing?.createdAt]);
 
   const draftNotice: NoticeBoardData = {
@@ -215,6 +273,18 @@ export function SchoolPosterStudio({
     featuredPhotoShape,
     noticeBgUrl,
     bgOpacity,
+    breakingLayout,
+    breakingTheme,
+    breakingBoxColor,
+    breakingRibbonColor,
+    breakingBgColor,
+    breakingPhotoFit,
+    breakingCircleScale,
+    showCirclePhoto,
+    showCommentCard,
+    commentCardText,
+    commentCardX,
+    commentCardY,
     createdAt: existing?.createdAt || Date.now(),
     isPublished: existing?.isPublished ?? false,
   };
@@ -358,6 +428,13 @@ export function SchoolPosterStudio({
         featuredPhotoShape,
         noticeBgUrl,
         bgOpacity,
+        breakingLayout,
+        breakingTheme,
+        breakingBoxColor,
+        breakingRibbonColor,
+        breakingBgColor,
+        breakingPhotoFit,
+        breakingCircleScale,
         isPublished: publishState,
         createdAt: publishState ? Date.now() : existing?.createdAt || Date.now(),
       };
@@ -402,6 +479,18 @@ export function SchoolPosterStudio({
     setBadgeText('TANGAZO RASMI');
     setSubtitle('OFISI YA TAALUMA · ACADEMIC OFFICE');
     setFooterNote('Imetolewa na Ofisi ya Taaluma');
+    setBreakingLayout('split_circle');
+    setBreakingTheme('crimson_broadcast');
+    setBreakingBoxColor(BREAKING_THEMES.crimson_broadcast.boxColor);
+    setBreakingRibbonColor(BREAKING_THEMES.crimson_broadcast.ribbonColor);
+    setBreakingBgColor(BREAKING_THEMES.crimson_broadcast.bgColor);
+    setBreakingPhotoFit('auto');
+    setBreakingCircleScale(100);
+    setShowCirclePhoto(true);
+    setShowCommentCard(false);
+    setCommentCardText('X');
+    setCommentCardX(72);
+    setCommentCardY(38);
   };
 
   const isCurrentlyLive = Boolean(
@@ -828,6 +917,131 @@ export function SchoolPosterStudio({
 
             {mode === 'breaking_news' && (
               <div className="space-y-5">
+                {/* 1. Layout Selector ("Muundo wa Breaking News") */}
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-slate-700">
+                    Chagua Muundo wa Breaking News
+                  </Label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {(
+                      [
+                        { id: 'split_circle', label: 'Split + Duara', desc: 'Picha 2 + Duara Katikati' },
+                        { id: 'classic_circle', label: 'Picha + Duara', desc: 'Mandhari + Duara Juu' },
+                        { id: 'full_frame', label: 'Fremu Kamili', desc: 'Bila Duara la Kati' },
+                        { id: 'lower_third', label: 'Broadcast Chini', desc: 'Picha Yote Nyuma' },
+                      ] as const
+                    ).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setBreakingLayout(item.id)}
+                        className={cn(
+                          'p-2.5 rounded-lg border text-left transition-all',
+                          breakingLayout === item.id
+                            ? 'border-red-600 ring-2 ring-red-600/20 bg-red-50/50'
+                            : 'border-slate-200 hover:border-slate-300 bg-white'
+                        )}
+                      >
+                        <p className="text-[11px] font-black text-slate-900 leading-tight truncate">
+                          {item.label}
+                        </p>
+                        <p className="text-[10px] text-slate-500 mt-0.5 truncate">{item.desc}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 2. Color Themes + Custom Pickers ("Rangi za Breaking News") */}
+                <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3">
+                  <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <Palette className="h-3.5 w-3.5 text-red-600" />
+                    Rangi ya Habari & Lebo (Presets au Chagua Mwenyewe)
+                  </Label>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {(
+                      Object.entries(BREAKING_THEMES) as [
+                        keyof typeof BREAKING_THEMES,
+                        (typeof BREAKING_THEMES)[keyof typeof BREAKING_THEMES]
+                      ][]
+                    ).map(([key, th]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => {
+                          setBreakingTheme(key);
+                          setBreakingBoxColor(th.boxColor);
+                          setBreakingRibbonColor(th.ribbonColor);
+                          setBreakingBgColor(th.bgColor);
+                        }}
+                        className={cn(
+                          'p-2 rounded-lg border text-left transition-all bg-white',
+                          breakingTheme === key
+                            ? 'border-slate-900 ring-2 ring-slate-900/15'
+                            : 'border-slate-200 hover:border-slate-300'
+                        )}
+                      >
+                        <div className="flex items-center gap-1 mb-1">
+                          <span
+                            className="h-3.5 w-3.5 rounded-sm border border-black/15"
+                            style={{ backgroundColor: th.boxColor }}
+                          />
+                          <span
+                            className="h-3.5 w-3.5 rounded-sm border border-black/15"
+                            style={{ backgroundColor: th.ribbonColor }}
+                          />
+                          <span
+                            className="h-3.5 w-3.5 rounded-sm border border-black/15"
+                            style={{ backgroundColor: th.bgColor }}
+                          />
+                        </div>
+                        <p className="text-[10px] font-bold text-slate-800 leading-tight truncate">
+                          {th.label.split('&')[0].trim()}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-3 pt-1">
+                    <label className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer">
+                      <span>Bokisi</span>
+                      <input
+                        type="color"
+                        value={breakingBoxColor}
+                        onChange={(e) => {
+                          setBreakingTheme('custom');
+                          setBreakingBoxColor(e.target.value);
+                        }}
+                        className="h-6 w-7 rounded border-0 bg-transparent p-0 cursor-pointer"
+                      />
+                    </label>
+                    <label className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer">
+                      <span>Lebo</span>
+                      <input
+                        type="color"
+                        value={breakingRibbonColor}
+                        onChange={(e) => {
+                          setBreakingTheme('custom');
+                          setBreakingRibbonColor(e.target.value);
+                        }}
+                        className="h-6 w-7 rounded border-0 bg-transparent p-0 cursor-pointer"
+                      />
+                    </label>
+                    <label className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer">
+                      <span>Nyuma</span>
+                      <input
+                        type="color"
+                        value={breakingBgColor}
+                        onChange={(e) => {
+                          setBreakingTheme('custom');
+                          setBreakingBgColor(e.target.value);
+                        }}
+                        className="h-6 w-7 rounded border-0 bg-transparent p-0 cursor-pointer"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {/* 3. Ribbon Label & Top Office Subtitle */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <Label
@@ -835,13 +1049,13 @@ export function SchoolPosterStudio({
                       className="text-xs font-bold text-red-700 flex items-center gap-1.5"
                     >
                       <Radio className="h-3.5 w-3.5" />
-                      Neno la Juu (mf. BREAKING NEWS)
+                      Lebo ya Utepe (#BREAKING NEWS / #TRENDING)
                     </Label>
                     <Input
                       id="bn-label"
                       value={breakingNewsLabel}
                       onChange={(e) => setBreakingNewsLabel(e.target.value)}
-                      placeholder="BREAKING NEWS / HABARI MPYA"
+                      placeholder="BREAKING NEWS / TRENDING"
                       className="necta-input bg-white font-black uppercase border-red-200"
                     />
                   </div>
@@ -850,7 +1064,7 @@ export function SchoolPosterStudio({
                       htmlFor="bn-subtitle"
                       className="text-xs font-bold text-slate-700"
                     >
-                      Idara / Ofisi
+                      Kichwa cha Juu (Ofisi ya Taaluma)
                     </Label>
                     <Input
                       id="bn-subtitle"
@@ -862,22 +1076,55 @@ export function SchoolPosterStudio({
                   </div>
                 </div>
 
-                {/* Attach + Resize News Photo */}
+                {/* 4. Main Photo Upload (Auto-Fit by default — Zero Forced Crop) */}
                 <div className="p-4 rounded-xl border border-red-200 bg-red-50/40 space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                       <FileImage className="h-4 w-4 text-red-700" />
-                      Picha ya Habari (Attach & Resize)
+                      Picha Kuu ya Habari (Inatosha Moja kwa Moja)
                     </Label>
-                    {posterImageUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setPosterImageUrl('')}
-                        className="text-[11px] font-bold text-destructive hover:underline"
-                      >
-                        Ondoa Picha
-                      </button>
-                    )}
+                    <div className="flex items-center gap-2">
+                      <div className="inline-flex rounded-md border border-slate-200 bg-white p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBreakingPhotoFit('auto');
+                            setPosterImageScale(100);
+                            setPosterImageX(50);
+                            setPosterImageY(50);
+                          }}
+                          className={cn(
+                            'px-2 py-1 text-[10px] font-bold rounded flex items-center gap-1',
+                            breakingPhotoFit === 'auto'
+                              ? 'bg-slate-900 text-white'
+                              : 'text-slate-600'
+                          )}
+                        >
+                          <Maximize2 className="h-3 w-3" /> Auto-Fit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBreakingPhotoFit('cover')}
+                          className={cn(
+                            'px-2 py-1 text-[10px] font-bold rounded flex items-center gap-1',
+                            breakingPhotoFit === 'cover'
+                              ? 'bg-slate-900 text-white'
+                              : 'text-slate-600'
+                          )}
+                        >
+                          <Crop className="h-3 w-3" /> Crop (Hiari)
+                        </button>
+                      </div>
+                      {posterImageUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setPosterImageUrl('')}
+                          className="text-[11px] font-bold text-destructive hover:underline"
+                        >
+                          Ondoa
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <Input
@@ -886,7 +1133,10 @@ export function SchoolPosterStudio({
                     disabled={isUploadingPoster}
                     onChange={(e) => {
                       const f = e.target.files?.[0];
-                      if (f) uploadImage(f, 'posterImage');
+                      if (f) {
+                        setBreakingPhotoFit('auto');
+                        uploadImage(f, 'posterImage');
+                      }
                     }}
                     className="necta-input bg-white h-9 text-xs"
                   />
@@ -898,31 +1148,168 @@ export function SchoolPosterStudio({
                   )}
 
                   {posterImageUrl && (
-                    <div className="space-y-3 pt-2 border-t border-red-200/70">
+                    <div className="space-y-2.5 pt-2 border-t border-red-200/70">
                       <div className="space-y-1">
                         <div className="flex justify-between text-[11px] font-bold text-slate-700">
-                          <span>Kuza / Punguza Picha (Resize)</span>
+                          <span>Kuza / Punguza Picha (Hiari)</span>
                           <span className="font-mono tabular-nums">{posterImageScale}%</span>
                         </div>
                         <Slider
                           value={[posterImageScale]}
-                          min={60}
-                          max={240}
+                          min={70}
+                          max={220}
                           step={2}
                           onValueChange={(v) => setPosterImageScale(v[0])}
                         />
                       </div>
                       <p className="text-[11px] text-slate-600 flex items-center gap-1.5">
                         <Move className="h-3.5 w-3.5 text-red-700" />
-                        Unaweza pia kuburuta picha kwenye preview kulia kurekebisha muonekano.
+                        Picha imetoshea automatic. Ukipenda rekebisha mwenyewe, buruta picha kwenye preview kulia.
                       </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* 5. Optional Center Circle Portrait (for split_circle & classic_circle) */}
+                {(breakingLayout === 'split_circle' || breakingLayout === 'classic_circle') && (
+                  <div className="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/40 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <Circle className="h-3.5 w-3.5 text-indigo-700" />
+                        Weka Picha ya Duara la Katikati?
+                      </Label>
+                      <button
+                        type="button"
+                        onClick={() => setShowCirclePhoto(!showCirclePhoto)}
+                        className={cn(
+                          'px-2.5 py-1 text-[11px] font-bold rounded-md border',
+                          showCirclePhoto
+                            ? 'bg-indigo-700 text-white border-indigo-700'
+                            : 'bg-white text-slate-700 border-slate-300'
+                        )}
+                      >
+                        {showCirclePhoto ? 'Imewashwa (Onyesha)' : 'Imezimwa (Ficha)'}
+                      </button>
+                    </div>
+
+                    {showCirclePhoto && (
+                      <div className="space-y-2.5 pt-1 border-t border-indigo-200">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-slate-700">
+                            Picha ya Duara (Hiari — usipoweka itatumia picha kuu)
+                          </span>
+                          {featuredPhotoUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setFeaturedPhotoUrl('')}
+                              className="text-[11px] font-bold text-destructive hover:underline"
+                            >
+                              Ondoa
+                            </button>
+                          )}
+                        </div>
+                        <Input
+                          type="file"
+                          accept="image/*"
+                          disabled={isUploadingFeatured}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) uploadImage(f, 'featured');
+                          }}
+                          className="necta-input bg-white h-9 text-xs"
+                        />
+                        {isUploadingFeatured && (
+                          <p className="text-[11px] font-bold text-indigo-700 flex items-center gap-1">
+                            <Loader2 className="h-3 w-3 animate-spin" /> Inapakia picha ya duara...
+                          </p>
+                        )}
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-[11px] font-bold text-slate-600">
+                            <span>Ukubwa wa Duara la Katikati</span>
+                            <span className="font-mono tabular-nums">{breakingCircleScale}%</span>
+                          </div>
+                          <Slider
+                            value={[breakingCircleScale]}
+                            min={70}
+                            max={130}
+                            step={2}
+                            onValueChange={(v) => setBreakingCircleScale(v[0])}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 6. Optional Comment Card / Badge (e.g. X quote card) */}
+                <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/40 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <Radio className="h-3.5 w-3.5 text-amber-600" />
+                      Weka Card ya Maoni (Mfano wa X / Quote Badge)
+                    </Label>
+                    <button
+                      type="button"
+                      onClick={() => setShowCommentCard(!showCommentCard)}
+                      className={cn(
+                        'px-2.5 py-1 text-[11px] font-bold rounded-md border',
+                        showCommentCard
+                          ? 'bg-amber-600 text-white border-amber-600'
+                          : 'bg-white text-slate-700 border-slate-300'
+                      )}
+                    >
+                      {showCommentCard ? 'Imewashwa' : 'Imezimwa'}
+                    </button>
+                  </div>
+
+                  {showCommentCard && (
+                    <div className="space-y-3 pt-1 border-t border-amber-200">
+                      <div className="space-y-1">
+                        <Label className="text-[11px] font-bold text-slate-700">
+                          Andika Ujumbe wa Card (mf. X au ujumbe mfupi)
+                        </Label>
+                        <Input
+                          value={commentCardText}
+                          onChange={(e) => setCommentCardText(e.target.value)}
+                          placeholder="mf. X · Sauti ya Wanafunzi"
+                          className="necta-input bg-white h-9 text-xs"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-[10px] font-semibold text-slate-600">
+                            <span>Nafasi (X ↔)</span>
+                            <span className="font-mono tabular-nums">{commentCardX}%</span>
+                          </div>
+                          <Slider
+                            value={[commentCardX]}
+                            min={15}
+                            max={85}
+                            step={1}
+                            onValueChange={(v) => setCommentCardX(v[0])}
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-[10px] font-semibold text-slate-600">
+                            <span>Nafasi (Y ↕)</span>
+                            <span className="font-mono tabular-nums">{commentCardY}%</span>
+                          </div>
+                          <Slider
+                            value={[commentCardY]}
+                            min={15}
+                            max={75}
+                            step={1}
+                            onValueChange={(v) => setCommentCardY(v[0])}
+                          />
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
 
                 <div className="space-y-1.5">
                   <Label htmlFor="bn-title" className="text-xs font-bold text-slate-700">
-                    Kichwa cha Habari (Headline)
+                    Kichwa cha Habari (Kwenye Bokisi la Rangi)
                   </Label>
                   <Input
                     id="bn-title"
@@ -935,20 +1322,20 @@ export function SchoolPosterStudio({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="bn-desc" className="text-xs font-bold text-slate-700">
-                    Maelezo ya Habari
+                    Maelezo Mafupi ya Habari (Hiari)
                   </Label>
                   <Textarea
                     id="bn-desc"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Andika maelezo ya Breaking News hapa..."
-                    className="necta-input bg-white min-h-[96px]"
+                    className="necta-input bg-white min-h-[84px]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <Label htmlFor="bn-footer" className="text-xs font-bold text-slate-700">
-                    Maelezo ya Chini (Footer Ticker)
+                    Maelezo ya Chini Chini ya Jina la Shule (Hiari)
                   </Label>
                   <Input
                     id="bn-footer"

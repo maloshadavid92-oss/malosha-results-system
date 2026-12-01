@@ -25,6 +25,7 @@ import { format } from 'date-fns';
 import { Logo } from '@/components/logo';
 import { cn } from '@/lib/utils';
 import type { Student, SchoolSettings } from '@/lib/types';
+import { isStudentRegisteredForSubject } from '@/lib/student-history';
 import Image from 'next/image';
 import {
   Dialog,
@@ -39,7 +40,7 @@ const translations = {
         title: 'Take Home Assignments',
         subtitle: 'Kagua notes na kazi zako za nyumbani hapa.',
         noAssignments: 'Bado huna kazi zozote zilizotumwa kwa sasa.',
-        noAssignmentsDesc: 'Kazi zikitumwa na walimu wako wa masomo, zitaonekana hapa.',
+        noAssignmentsDesc: 'Kazi zikitumwa na walimu wako wa masomo unayosoma, zitaonekana hapa.',
         viewLink: 'Fungua Link',
         sentBy: 'Mwalimu:',
         date: 'Tarehe:',
@@ -51,7 +52,7 @@ const translations = {
         title: 'Take Home Assignments',
         subtitle: 'Check your academic notes and assignments here.',
         noAssignments: 'No assignments available at the moment.',
-        noAssignmentsDesc: 'When your teachers post notes or tasks, they will appear here.',
+        noAssignmentsDesc: 'When teachers post tasks for your registered subjects, they will appear here.',
         viewLink: 'Open Link',
         sentBy: 'Teacher:',
         date: 'Date:',
@@ -73,7 +74,7 @@ export default function StudentAssignmentsPage() {
     const settingsRef = useMemo(() => (database && session ? ref(database, `schools/${session.schoolId}/settings`) : null), [database, session]);
     const { data: settings } = useObject<SchoolSettings>(settingsRef);
 
-    // Fetch assignments for the entire class
+    // Fetch assignments for the student's class
     const assignmentsQuery = useMemo(() => {
         if (!database || !session || !student?.class) return null;
         return ref(database, `schools/${session.schoolId}/assignments/${student.class}`);
@@ -85,34 +86,34 @@ export default function StudentAssignmentsPage() {
     const t = (key: keyof typeof translations.sw) => (translations[lang as 'sw'|'en'] as any)[key] || (translations.en as any)[key];
 
     const filteredAssignments = useMemo(() => {
-        // If data is null or student not loaded, return empty
         if (!rawAssignmentsData || !student) return [];
-        
-        const all: any[] = [];
-        
-        // rawAssignmentsData is an object where keys are subject slugs
-        Object.entries(rawAssignmentsData).forEach(([subjectKey, subjectAssignments]: [string, any]) => {
-            // CRITICAL: Filter out the 'id' property added by useObject which represents the className
-            if (subjectKey === 'id' || typeof subjectAssignments !== 'object') return;
 
-            // Check if student takes this subject (assignedSubjects uses slugified names)
-            const sanitizedSubject = subjectKey.replace(/[.#$\[\]/]/g, '_');
-            const isAssigned = student.assignedSubjects?.[sanitizedSubject] ?? true;
-            
-            if (isAssigned) {
-                // subjectAssignments is an object of individual assignments (-RANDOM_KEY)
-                Object.entries(subjectAssignments).forEach(([id, data]: [string, any]) => {
-                    all.push({ 
-                        id, 
-                        ...data, 
-                        subjectName: subjectKey.replace(/_/g, '.') 
-                    });
+        const all: any[] = [];
+
+        Object.entries(rawAssignmentsData).forEach(([subjectKey, subjectAssignments]: [string, any]) => {
+            if (subjectKey === 'id' || typeof subjectAssignments !== 'object' || !subjectAssignments) return;
+
+            Object.entries(subjectAssignments).forEach(([id, data]: [string, any]) => {
+                if (!data || typeof data !== 'object') return;
+                const resolvedSubjectName = data.subjectName || subjectKey.replace(/_/g, ' ');
+                const isRegistered = isStudentRegisteredForSubject(student, resolvedSubjectName, settings);
+                if (!isRegistered) return;
+
+                // If teacher explicitly picked specific registered students, enforce membership
+                if (data.targetScope === 'specific_students' && data.targetStudentIds) {
+                    if (!data.targetStudentIds[student.id]) return;
+                }
+
+                all.push({
+                    id,
+                    ...data,
+                    subjectName: resolvedSubjectName,
                 });
-            }
+            });
         });
 
-        return all.sort((a, b) => b.timestamp - a.timestamp);
-    }, [rawAssignmentsData, student]);
+        return all.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }, [rawAssignmentsData, student, settings]);
 
     const loading = sessionLoading || studentLoading || assignmentsLoading;
 

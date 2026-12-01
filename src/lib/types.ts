@@ -249,6 +249,21 @@ export type SchoolSettings = {
     audience?: 'parent_student' | 'teacher' | 'teacher_head' | 'all';
     visibility?: 'internal' | 'public';
     noticeBgUrl?: string;
+    breakingLayout?: 'classic_circle' | 'split_circle' | 'full_frame' | 'lower_third';
+    breakingTheme?: 'crimson_broadcast' | 'royal_navy' | 'emerald_flash' | 'amber_alert' | 'violet_prime' | 'custom';
+    breakingBoxColor?: string;
+    breakingRibbonColor?: string;
+    breakingBgColor?: string;
+    breakingPhotoFit?: 'auto' | 'cover';
+    breakingCircleScale?: number;
+    showCirclePhoto?: boolean;
+    circleX?: number;
+    circleY?: number;
+    circleScale?: number;
+    showCommentCard?: boolean;
+    commentCardText?: string;
+    commentCardX?: number;
+    commentCardY?: number;
   };
   language?: 'sw' | 'en';
   combinationSubjects?: {

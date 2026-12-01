@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useDatabase, useObject, useList, useUserProfile } from '@/firebase';
 import { ref, update, runTransaction, push, child, set } from 'firebase/database';
+import { isStudentInYearContext } from '@/lib/student-history';
 import {
   Select,
   SelectContent,
@@ -279,10 +280,12 @@ export default function ReportsPage() {
       r.examType === examType
     );
     
-    const studentsInClass = allStudents.filter(s => {
-        const matchesContext = String(s.year) === year && s.class === className && (stream === 'all' || s.stream === stream || (stream === 'none' && !s.stream));
-        return matchesContext;
-    });
+    const studentsInClass = allStudents
+      .filter(s => isStudentInYearContext(s, year, className, stream, settings.educationLevel === 'A-LEVEL', allResults).matches)
+      .map(s => {
+        const ctx = isStudentInYearContext(s, year, className, stream, settings.educationLevel === 'A-LEVEL', allResults);
+        return { ...s, class: ctx.effectiveClass || s.class, stream: ctx.effectiveStream };
+      });
 
     let reports = studentsInClass.map(student => {
       const studentResults = relevantResults.filter(r => r.studentId === student.id);

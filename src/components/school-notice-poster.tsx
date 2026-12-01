@@ -264,6 +264,44 @@ export const POSTER_TEMPLATES = {
   },
 } as const;
 
+export const BREAKING_THEMES = {
+  crimson_broadcast: {
+    label: 'Red & Sky Broadcast',
+    boxColor: '#DC2626',
+    ribbonColor: '#0284C7',
+    bgColor: '#070B14',
+    accentText: '#FDE047',
+  },
+  royal_navy: {
+    label: 'Royal Navy & Gold',
+    boxColor: '#1E3A8A',
+    ribbonColor: '#D97706',
+    bgColor: '#060D21',
+    accentText: '#FCD34D',
+  },
+  emerald_flash: {
+    label: 'Emerald & Amber',
+    boxColor: '#047857',
+    ribbonColor: '#EA580C',
+    bgColor: '#041712',
+    accentText: '#FDE68A',
+  },
+  amber_alert: {
+    label: 'Gold & Crimson Alert',
+    boxColor: '#B45309',
+    ribbonColor: '#DC2626',
+    bgColor: '#170E06',
+    accentText: '#FEF08A',
+  },
+  violet_prime: {
+    label: 'Violet & Magenta',
+    boxColor: '#6D28D9',
+    ribbonColor: '#DB2777',
+    bgColor: '#110921',
+    accentText: '#FDE047',
+  },
+} as const;
+
 interface ViewerInfo {
   id: string;
   name: string;
@@ -393,20 +431,51 @@ export function SchoolNoticePoster({
     return 'text-[13.5px] leading-relaxed';
   }, [isUltraDensePoster, isDensePoster, totalVolume]);
 
-  // Breaking News dynamic stage height & text sizing so headline/desc/footer never clip
+  // Breaking News dynamic theme, layout, stage height & text sizing so headline/desc/footer never clip
+  const bnThemeKey =
+    notice.breakingTheme && notice.breakingTheme in BREAKING_THEMES
+      ? (notice.breakingTheme as keyof typeof BREAKING_THEMES)
+      : 'crimson_broadcast';
+  const bnTheme = BREAKING_THEMES[bnThemeKey];
+  const bnLayout = notice.breakingLayout || 'split_circle';
+  const bnBoxColor =
+    notice.breakingTheme === 'custom' && notice.breakingBoxColor
+      ? notice.breakingBoxColor
+      : notice.breakingBoxColor || bnTheme.boxColor;
+  const bnRibbonColor =
+    notice.breakingTheme === 'custom' && notice.breakingRibbonColor
+      ? notice.breakingRibbonColor
+      : notice.breakingRibbonColor || bnTheme.ribbonColor;
+  const bnBgColor =
+    notice.breakingTheme === 'custom' && notice.breakingBgColor
+      ? notice.breakingBgColor
+      : notice.breakingBgColor || bnTheme.bgColor;
+  const bnPhotoFit = notice.breakingPhotoFit === 'cover' ? 'cover' : 'contain';
+  const bnCircleSizePx = Math.round(176 * ((notice.breakingCircleScale ?? 100) / 100));
+  const showCircle = notice.showCirclePhoto !== false;
+  const showCommentCard = Boolean(notice.showCommentCard);
+  const commentCardText = notice.commentCardText || 'X';
+
   const bnTextWeight = titleLen * 1.4 + descLen + descLines * 20;
-  const bnStageHeight = bnTextWeight > 360 ? 255 : bnTextWeight > 220 ? 290 : 325;
+  const bnStageHeight =
+    bnLayout === 'lower_third'
+      ? 560
+      : bnTextWeight > 340
+      ? 315
+      : bnTextWeight > 200
+      ? 355
+      : 385;
 
   const breakingHeadlineClass = useMemo(() => {
-    if (titleLen > 95) return 'text-[13px] leading-snug';
-    if (titleLen > 60) return 'text-[15px] leading-tight';
-    if (titleLen > 30) return 'text-[17px] leading-tight';
-    return 'text-[19px] leading-tight';
+    if (titleLen > 100) return 'text-[14px] leading-snug';
+    if (titleLen > 65) return 'text-[16px] leading-tight';
+    if (titleLen > 35) return 'text-[18px] leading-tight';
+    return 'text-[21px] leading-[1.12]';
   }, [titleLen]);
 
   const breakingDescClass = useMemo(() => {
-    if (descLen > 280 || descLines > 5) return 'text-[10.5px] leading-snug';
-    if (descLen > 170) return 'text-[11.5px] leading-snug';
+    if (descLen > 240 || descLines > 4) return 'text-[10.5px] leading-snug';
+    if (descLen > 140) return 'text-[11.5px] leading-snug';
     return 'text-[12.5px] leading-snug';
   }, [descLen, descLines]);
 
@@ -458,11 +527,54 @@ export function SchoolNoticePoster({
     src: resolvedMode === 'breaking_news' ? notice.posterImageUrl : undefined,
     targetW: CANONICAL_W,
     targetH: bnStageHeight,
-    fit: 'cover',
+    fit: bnPhotoFit,
     shape: 'rect',
     zoomPct: breakingImgScale,
     panX: breakingImgX,
     panY: breakingImgY,
+  });
+
+  const preparedBreakingSplitPhoto = useCanvasPreparedImage({
+    src:
+      resolvedMode === 'breaking_news' && bnLayout === 'split_circle'
+        ? notice.posterImageUrl
+        : undefined,
+    targetW: Math.round(CANONICAL_W / 2),
+    targetH: bnStageHeight,
+    fit: bnPhotoFit,
+    shape: 'rect',
+    zoomPct: breakingImgScale,
+    panX: breakingImgX,
+    panY: breakingImgY,
+  });
+
+  const preparedBreakingBackdrop = useCanvasPreparedImage({
+    src:
+      resolvedMode === 'breaking_news' && bnPhotoFit === 'contain'
+        ? notice.posterImageUrl
+        : undefined,
+    targetW: CANONICAL_W,
+    targetH: bnStageHeight,
+    fit: 'cover',
+    shape: 'rect',
+    zoomPct: 115,
+    panX: 50,
+    panY: 40,
+  });
+
+  const preparedBreakingCircle = useCanvasPreparedImage({
+    src:
+      resolvedMode === 'breaking_news' &&
+      (bnLayout === 'split_circle' || bnLayout === 'classic_circle')
+        ? notice.featuredPhotoUrl || notice.posterImageUrl
+        : undefined,
+    targetW: Math.max(100, bnCircleSizePx),
+    targetH: Math.max(100, bnCircleSizePx),
+    fit: 'cover',
+    shape: 'circle',
+    zoomPct: notice.featuredPhotoUrl ? 100 : breakingImgScale,
+    panX: notice.featuredPhotoUrl ? 50 : breakingImgX,
+    panY: notice.featuredPhotoUrl ? 35 : breakingImgY,
   });
 
   const preparedImageOnly = useCanvasPreparedImage({
@@ -644,7 +756,12 @@ export function SchoolNoticePoster({
       y: 0,
       useCORS: true,
       allowTaint: true,
-      backgroundColor: resolvedMode === 'image_only' ? '#020617' : '#ffffff',
+      backgroundColor:
+        resolvedMode === 'image_only'
+          ? '#020617'
+          : resolvedMode === 'breaking_news'
+          ? bnBgColor
+          : '#ffffff',
       logging: false,
       onclone: (clonedDoc) => {
         const clonedEl = clonedDoc.getElementById(posterDomId);
@@ -838,7 +955,7 @@ export function SchoolNoticePoster({
           </div>
         )}
 
-        {/* MODE 2: BREAKING NEWS */}
+        {/* MODE 2: BREAKING NEWS (Broadcast Reference Design + Auto-Fit + Customizable Colors/Layouts) */}
         {resolvedMode === 'breaking_news' && (
           <div
             ref={posterRef}
@@ -848,12 +965,16 @@ export function SchoolNoticePoster({
               height: `${CANONICAL_H}px`,
               transform: `scale(${displayScale})`,
               transformOrigin: 'top left',
+              backgroundColor: bnBgColor,
             }}
-            className="relative bg-[#090D16] flex flex-col text-white overflow-hidden select-none"
+            className="relative flex flex-col text-white overflow-hidden select-none"
           >
-            {/* Institutional Top Strip: Emblem Left, Unclipped Office/School Center, Circular Logo Right */}
-            <div className="px-5 py-3 bg-[#0D152B] border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
-              <div className="h-[46px] w-[46px] rounded-full bg-white p-0.5 shadow shrink-0 overflow-hidden">
+            {/* Institutional Top Strip: Two Circular Logos + Academic Office Header */}
+            <div
+              className="relative z-20 px-5 py-2.5 border-b border-white/15 flex items-center justify-between gap-3 shrink-0"
+              style={{ backgroundColor: bnBgColor }}
+            >
+              <div className="h-[44px] w-[44px] rounded-full bg-white p-0.5 shadow-md shrink-0 overflow-hidden">
                 <img
                   src={preparedEmblem || TANZANIA_EMBLEM_URL}
                   alt="Nembo ya Taifa"
@@ -861,16 +982,21 @@ export function SchoolNoticePoster({
                 />
               </div>
 
-              <div className="flex-1 min-w-0 text-center px-1">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-400 leading-snug break-words">
+              <div className="flex-1 min-w-0 text-center px-2">
+                <p
+                  className="text-[11px] font-black uppercase tracking-[0.16em] leading-snug break-words"
+                  style={{ color: bnTheme.accentText }}
+                >
                   {notice.subtitle || 'OFISI YA TAALUMA · ACADEMIC OFFICE'}
                 </p>
-                <h3 className="text-[14px] font-black uppercase tracking-tight text-white leading-tight break-words mt-0.5">
-                  {schoolName}
-                </h3>
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-white/75 mt-0.5">
+                  {notice.createdAt
+                    ? format(new Date(notice.createdAt), 'dd MMM yyyy')
+                    : format(new Date(), 'dd MMM yyyy')}
+                </p>
               </div>
 
-              <div className="h-[46px] w-[46px] rounded-full bg-white p-0.5 shadow shrink-0 overflow-hidden border border-white/60">
+              <div className="h-[44px] w-[44px] rounded-full bg-white p-0.5 shadow-md shrink-0 overflow-hidden border border-white/70">
                 <img
                   src={preparedLogo || logoUrl}
                   alt={schoolName}
@@ -879,108 +1005,250 @@ export function SchoolNoticePoster({
               </div>
             </div>
 
-            {/* Crimson Broadcast Breaking News Banner */}
-            <div
-              className="px-5 py-2 flex items-center justify-between gap-3 shrink-0 border-b-2 border-amber-400"
-              style={{
-                background: 'linear-gradient(90deg, #B91C1C 0%, #DC2626 55%, #991B1B 100%)',
-              }}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <Radio className="h-4 w-4 text-amber-300 shrink-0" />
-                <span className="text-[15px] font-black uppercase tracking-[0.14em] text-white leading-none break-words">
-                  {notice.breakingNewsLabel?.trim() || 'BREAKING NEWS'}
-                </span>
-              </div>
-              <span className="text-[10px] font-extrabold uppercase tracking-widest bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded shrink-0">
-                {notice.createdAt
-                  ? format(new Date(notice.createdAt), 'dd MMM yyyy')
-                  : format(new Date(), 'dd MMM yyyy')}
-              </span>
-            </div>
-
-            {/* Attached Photo Stage (Exact Canvas-Cropped & Draggable) */}
-            <div
-              ref={breakingStageRef}
-              onPointerDown={handleBreakingPointerDown}
-              style={{ height: `${bnStageHeight}px` }}
-              className={cn(
-                'relative w-full bg-slate-900 overflow-hidden flex items-center justify-center shrink-0',
-                editableBreakingPhoto && notice.posterImageUrl && 'cursor-grab active:cursor-grabbing'
-              )}
-            >
-              {notice.posterImageUrl ? (
-                <img
-                  src={preparedBreakingPhoto || notice.posterImageUrl}
-                  alt={notice.title || 'Breaking News'}
-                  draggable={false}
-                  style={{ width: `${CANONICAL_W}px`, height: `${bnStageHeight}px` }}
-                  className="block pointer-events-none"
-                />
-              ) : (
-                <div className="text-center px-8 text-slate-400 text-xs font-semibold">
-                  Pakia picha ya tukio hapa ili ionekane kwenye Breaking News
-                </div>
-              )}
-
-              {editableBreakingPhoto && notice.posterImageUrl && (
-                <div
-                  data-export-hide="true"
-                  className="absolute top-3 right-3 bg-black/75 text-white text-[10px] font-bold px-2.5 py-1 rounded-md flex items-center gap-1 pointer-events-none"
-                >
-                  <Move className="h-3 w-3" /> Buruta Picha
-                </div>
-              )}
-
-              <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#0B1220] to-transparent pointer-events-none" />
-            </div>
-
-            {/* Lower-third News Headline & Message Panel (Never overflows 700px) */}
-            <div className="flex-1 min-h-0 bg-[#0B1220] px-6 py-3.5 flex flex-col justify-between border-t-4 border-red-600 overflow-hidden">
-              <div className="space-y-1.5 min-h-0 overflow-hidden">
-                {notice.title && (
-                  <h1
-                    className={cn(
-                      'font-black uppercase tracking-tight text-white text-balance break-words',
-                      breakingHeadlineClass
-                    )}
-                  >
-                    {notice.title}
-                  </h1>
+            {/* Main Visual Canvas Area */}
+            <div className="relative flex-1 min-h-0 flex flex-col justify-end overflow-hidden">
+              {/* Photo Stage */}
+              <div
+                ref={breakingStageRef}
+                onPointerDown={handleBreakingPointerDown}
+                style={{
+                  height: bnLayout === 'lower_third' ? '100%' : `${bnStageHeight}px`,
+                  backgroundColor: bnBgColor,
+                }}
+                className={cn(
+                  'w-full overflow-hidden flex items-center justify-center shrink-0',
+                  bnLayout === 'lower_third' ? 'absolute inset-0 z-0' : 'relative',
+                  editableBreakingPhoto && notice.posterImageUrl && 'cursor-grab active:cursor-grabbing'
                 )}
-                {notice.description && (
-                  <p
-                    className={cn(
-                      'text-slate-200 whitespace-pre-wrap break-words',
-                      breakingDescClass
-                    )}
-                  >
-                    {notice.description}
-                  </p>
-                )}
-              </div>
-
-              {/* Stamp & Signature Ticker */}
-              <div className="pt-2.5 mt-2 border-t border-white/10 flex items-center justify-between gap-3 shrink-0">
-                <p className="text-[10.5px] font-bold uppercase tracking-wider text-amber-300 truncate">
-                  {notice.footerNote || 'Imetolewa na Ofisi ya Taaluma'}
-                </p>
-                <div className="flex items-center gap-2.5 shrink-0">
-                  {schoolStampUrl && (
-                    <div className="h-[36px] w-[36px] rounded-full bg-white p-0.5 overflow-hidden border border-white/40 shrink-0">
+              >
+                {notice.posterImageUrl ? (
+                  <>
+                    {/* Soft Ambient Backdrop when Auto-Fit ('contain') is active so portrait/wide images never look bare */}
+                    {bnPhotoFit === 'contain' && preparedBreakingBackdrop && (
                       <img
-                        src={preparedStamp || schoolStampUrl}
-                        alt="School Stamp"
-                        className="h-full w-full block rounded-full"
+                        src={preparedBreakingBackdrop}
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        style={{ width: `${CANONICAL_W}px`, height: `${bnStageHeight}px` }}
+                        className="absolute inset-0 w-full h-full object-cover opacity-25 blur-sm scale-105 pointer-events-none"
                       />
-                    </div>
-                  )}
-                  {headteacherSignature && (
-                    <span className="font-signature text-[18px] text-white/95 leading-none">
-                      {shortHeadSignature}
+                    )}
+
+                    {bnLayout === 'split_circle' ? (
+                      <div className="relative z-10 grid grid-cols-2 w-full h-full">
+                        <div className="relative w-full h-full overflow-hidden border-r border-white/10">
+                          <img
+                            src={preparedBreakingSplitPhoto || notice.posterImageUrl}
+                            alt={notice.title || 'Breaking News'}
+                            draggable={false}
+                            className="w-full h-full block pointer-events-none"
+                          />
+                        </div>
+                        <div className="relative w-full h-full overflow-hidden">
+                          <img
+                            src={preparedBreakingSplitPhoto || notice.posterImageUrl}
+                            alt={notice.title || 'Breaking News'}
+                            draggable={false}
+                            className="w-full h-full block pointer-events-none"
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <img
+                        src={preparedBreakingPhoto || notice.posterImageUrl}
+                        alt={notice.title || 'Breaking News'}
+                        draggable={false}
+                        style={{ width: `${CANONICAL_W}px`, height: `${bnStageHeight}px` }}
+                        className="relative z-10 block pointer-events-none"
+                      />
+                    )}
+                  </>
+                ) : (
+                  <div className="text-center px-8 text-white/55 text-xs font-semibold">
+                    Pakia picha hapa — itatosha vizuri bila kulazimika ku-crop
+                  </div>
+                )}
+
+                {editableBreakingPhoto && notice.posterImageUrl && (
+                  <div
+                    data-export-hide="true"
+                    className="absolute top-3 right-3 z-30 bg-black/75 text-white text-[10px] font-bold px-2.5 py-1 rounded-md flex items-center gap-1 pointer-events-none"
+                  >
+                    <Move className="h-3 w-3" /> Buruta Picha
+                  </div>
+                )}
+
+                <div
+                  className="absolute inset-x-0 bottom-0 h-20 z-10 pointer-events-none"
+                  style={{
+                    background: `linear-gradient(to top, ${bnBgColor} 8%, transparent 100%)`,
+                  }}
+                />
+              </div>
+
+              {/* Centered Circular Inset Portrait (Toggleable & Draggable) */}
+              {showCircle &&
+                (bnLayout === 'split_circle' || bnLayout === 'classic_circle') &&
+                (notice.featuredPhotoUrl || notice.posterImageUrl) && (
+                  <div
+                    className="relative z-20 mx-auto -mb-9 rounded-full shadow-2xl overflow-hidden shrink-0"
+                    style={{
+                      width: `${bnCircleSizePx}px`,
+                      height: `${bnCircleSizePx}px`,
+                      border: `4px solid ${bnBoxColor}`,
+                      backgroundColor: bnBgColor,
+                      marginTop: bnLayout === 'split_circle' ? '-210px' : '-185px',
+                    }}
+                  >
+                    <img
+                      src={preparedBreakingCircle || notice.featuredPhotoUrl || notice.posterImageUrl}
+                      alt="Picha Kuu"
+                      draggable={false}
+                      className="w-full h-full block rounded-full pointer-events-none"
+                    />
+                  </div>
+                )}
+
+              {/* Optional Draggable Comment Card / Badge (e.g. X quote card) */}
+              {showCommentCard && (
+                <div
+                  className="absolute z-30 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-amber-400 text-amber-300 shadow-2xl flex items-center gap-1.5 text-xs font-black uppercase tracking-wider backdrop-blur-md select-none"
+                  style={{
+                    left: `${notice.commentCardX ?? 72}%`,
+                    top: `${notice.commentCardY ?? 38}%`,
+                    transform: 'translate(-50%, -50%)',
+                  }}
+                >
+                  <span className="h-5 w-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-black text-[11px]">
+                    {commentCardText.charAt(0) || 'X'}
+                  </span>
+                  <span>{commentCardText}</span>
+                </div>
+              )}
+
+              {/* Angled Ribbon Tag + Framed Bordered Headline Box */}
+              <div
+                className={cn(
+                  'relative z-20 px-5 pb-3 pt-1 shrink-0',
+                  bnLayout === 'full_frame' && '-mt-6',
+                  bnLayout === 'lower_third' && 'mt-auto pt-4'
+                )}
+              >
+                {/* Angled Ribbon Label (#BREAKING NEWS / #TRENDING) */}
+                <div className="relative z-30 flex items-center justify-between mb-[-14px] pl-3 pr-2">
+                  <div
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 shadow-lg border border-white/25"
+                    style={{
+                      backgroundColor: bnRibbonColor,
+                      transform: 'skewX(-14deg)',
+                    }}
+                  >
+                    <Radio
+                      className="h-3.5 w-3.5 text-white shrink-0"
+                      style={{ transform: 'skewX(14deg)' }}
+                    />
+                    <span
+                      className="text-[13px] font-black uppercase tracking-[0.08em] text-white leading-none whitespace-nowrap"
+                      style={{ transform: 'skewX(14deg)' }}
+                    >
+                      #{notice.breakingNewsLabel?.trim() || 'BREAKING NEWS'}
                     </span>
+                  </div>
+                </div>
+
+                {/* High-Contrast Framed Headline Box */}
+                <div
+                  className="relative z-20 px-5 pt-6 pb-4 shadow-2xl border-[3px] border-white text-center flex flex-col justify-center"
+                  style={{ backgroundColor: bnBoxColor }}
+                >
+                  {notice.title ? (
+                    <h1
+                      className={cn(
+                        'font-black uppercase tracking-tight text-white text-balance break-words drop-shadow-sm',
+                        breakingHeadlineClass
+                      )}
+                    >
+                      {notice.title}
+                    </h1>
+                  ) : (
+                    <p className="text-sm font-black uppercase tracking-wide text-white/80">
+                      ANDIKA KICHWA CHA HABARI HAPA
+                    </p>
+                  )}
+
+                  {notice.description && (
+                    <p
+                      className={cn(
+                        'mt-2 text-white/95 font-medium whitespace-pre-wrap break-words',
+                        breakingDescClass
+                      )}
+                    >
+                      {notice.description}
+                    </p>
                   )}
                 </div>
+              </div>
+            </div>
+
+            {/* Bottom Wave Strip: Prominent School Name + Optional Stamp & Signature */}
+            <div
+              className="relative z-20 px-5 py-3 border-t border-white/15 overflow-hidden shrink-0"
+              style={{ backgroundColor: '#050811' }}
+            >
+              {/* Subtle Glowing Wave Accent Lines (SVG renders cleanly in html2canvas) */}
+              <svg
+                className="absolute inset-0 w-full h-full opacity-35 pointer-events-none"
+                viewBox="0 0 560 64"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M0,48 C110,16 190,60 310,28 C410,4 485,48 560,22"
+                  fill="none"
+                  stroke={bnRibbonColor}
+                  strokeWidth="2"
+                />
+                <path
+                  d="M0,56 C135,28 240,62 360,36 C450,18 505,52 560,34"
+                  fill="none"
+                  stroke={bnBoxColor}
+                  strokeWidth="1.6"
+                />
+              </svg>
+
+              <div className="relative z-10 flex items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13.5px] font-black uppercase tracking-wider text-white truncate">
+                    {schoolName}
+                  </p>
+                  {notice.footerNote && (
+                    <p
+                      className="text-[10px] font-bold uppercase tracking-wider truncate mt-0.5"
+                      style={{ color: bnTheme.accentText }}
+                    >
+                      {notice.footerNote}
+                    </p>
+                  )}
+                </div>
+
+                {(schoolStampUrl || headteacherSignature) && (
+                  <div className="flex items-center gap-2 shrink-0">
+                    {schoolStampUrl && (
+                      <div className="h-[34px] w-[34px] rounded-full bg-white p-0.5 overflow-hidden border border-white/50 shrink-0">
+                        <img
+                          src={preparedStamp || schoolStampUrl}
+                          alt="School Stamp"
+                          className="h-full w-full block rounded-full"
+                        />
+                      </div>
+                    )}
+                    {headteacherSignature && (
+                      <span className="font-signature text-[17px] text-white/95 leading-none">
+                        {shortHeadSignature}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
